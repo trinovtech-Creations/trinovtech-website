@@ -12,12 +12,13 @@ import { projects } from '../src/data/projects.js'
 import { pillars } from '../src/data/about.js'
 import { reasons } from '../src/data/why.js'
 import { processSteps } from '../src/data/process.js'
+import { mobileApps, webApps } from '../src/data/products.js'
 
 const SITE = 'https://trinovtech.in'
 const lastmod = new Date().toISOString().slice(0, 10)
 
 // Indexable routes. Privacy/Terms are intentionally excluded (noindex).
-const staticPaths = ['/', '/services', '/solutions', '/work', '/about']
+const staticPaths = ['/', '/services', '/solutions', '/work', '/products', '/about']
 const dynamicPaths = [
   ...services.map((s) => `/services/${s.slug}`),
   ...solutions.map((s) => `/solutions/${s.slug}`),
@@ -28,6 +29,8 @@ const dynamicPaths = [
   ...pillars.map((p) => `/about/${p.slug}`),
   ...reasons.map((r) => `/why-choose-us/${r.slug}`),
   ...processSteps.map((s) => `/how-we-work/${s.slug}`),
+  ...mobileApps.map((a) => `/products/${a.slug}`),
+  ...webApps.map((w) => `/products/web/${w.slug}`),
 ]
 
 const paths = [...staticPaths, ...dynamicPaths]

@@ -11,6 +11,9 @@ import Home from './pages/Home.jsx'
 import ServicesPage from './pages/ServicesPage.jsx'
 import SolutionsPage from './pages/SolutionsPage.jsx'
 import WorkPage from './pages/WorkPage.jsx'
+import ProductsPage from './pages/ProductsPage.jsx'
+import AppDetail from './pages/AppDetail.jsx'
+import WebAppDetail from './pages/WebAppDetail.jsx'
 import AboutPage from './pages/AboutPage.jsx'
 import WhyDetail from './pages/WhyDetail.jsx'
 import ServiceDetail from './pages/ServiceDetail.jsx'
@@ -78,6 +81,9 @@ export default function App() {
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/solutions" element={<SolutionsPage />} />
           <Route path="/work" element={<WorkPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/web/:slug" element={<WebAppDetail />} />
+          <Route path="/products/:slug" element={<AppDetail />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/why-choose-us/:slug" element={<WhyDetail />} />
           <Route path="/how-we-work/:slug" element={<ProcessDetail />} />

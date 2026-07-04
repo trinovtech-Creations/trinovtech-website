@@ -46,6 +46,12 @@ const STATIC_SEO = {
       'See representative Trinovtech project examples across AI, IoT, embedded systems, cloud platforms, mobile apps, and web applications.',
     keywords: 'Trinovtech projects, IoT project examples, AI project examples, embedded project examples, web app examples',
   },
+  '/products': {
+    title: 'Products - Mobile Apps, Web Apps & Inventions | Trinovtech',
+    description:
+      'Explore Trinovtech products — mobile apps on the App Store and Google Play, web platforms, and hardware and AI inventions.',
+    keywords: 'Trinovtech products, mobile apps, web apps, hardware inventions, IoT products, AI products',
+  },
   '/about': {
     title: 'About Trinovtech - Product Engineering Partner',
     description:
