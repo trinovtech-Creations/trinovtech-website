@@ -49,6 +49,7 @@ export default function Footer() {
           <Link to="/solutions">Solutions</Link>
           <Link to="/solutions#industries">Industries</Link>
           <Link to="/work">Our Work</Link>
+          <Link to="/products">Products</Link>
           <Link to="/about">About Us</Link>
           <Link to="/about#why">Why Choose Us</Link>
           <a href="/#contact" onClick={goContact}>Contact</a>
