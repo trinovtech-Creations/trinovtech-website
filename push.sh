@@ -41,6 +41,15 @@ else
   echo "==> Committed: $MSG"
 fi
 
+# Protect direct pushes to main
+if [ "$BRANCH" = "main" ]; then
+  echo "==> Error: direct pushes to 'main' are blocked by repository rules."
+  echo "==> Create a feature branch, switch to it, then push from there:"
+  echo "    git checkout -b <branch-name>"
+  echo "    ./push.sh \"$MSG\""
+  exit 1
+fi
+
 # Push, setting upstream automatically if this branch has none
 if git rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
   git push
