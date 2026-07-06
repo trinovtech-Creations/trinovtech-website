@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 const links = [
   { id: 'home', label: 'Home', to: '/' },
@@ -46,20 +47,6 @@ export default function Navbar() {
       <div className="container navbar__inner">
         <Logo />
 
-        <button
-          className={`hamburger ${open ? 'hamburger--active' : ''}`}
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-        >
-          <span /><span /><span />
-        </button>
-
-        <div
-          className={`nav__scrim ${open ? 'nav__scrim--show' : ''}`}
-          aria-hidden="true"
-        />
-
         <nav className={`nav ${open ? 'nav--open' : ''}`} aria-label="Primary">
           {links.map((l, i) => (
             <Link
@@ -74,6 +61,22 @@ export default function Navbar() {
           ))}
           <a href="/#contact" className="btn btn--primary nav__cta" style={{ '--i': links.length }} onClick={goContact}>Contact Us</a>
         </nav>
+
+        <ThemeToggle />
+
+        <button
+          className={`hamburger ${open ? 'hamburger--active' : ''}`}
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+        >
+          <span /><span /><span />
+        </button>
+
+        <div
+          className={`nav__scrim ${open ? 'nav__scrim--show' : ''}`}
+          aria-hidden="true"
+        />
       </div>
     </header>
   )
