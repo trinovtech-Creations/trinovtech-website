@@ -49,3 +49,20 @@ else
 fi
 
 echo "==> Pushed to origin/$BRANCH"
+
+# Base branch to open the PR against
+BASE="main"
+
+# Build a GitHub PR "compare" link from the origin remote URL.
+# Handles both https and ssh remote formats.
+REMOTE_URL="$(git remote get-url origin)"
+SLUG="$(echo "$REMOTE_URL" \
+  | sed -E 's#^git@[^:]+:##; s#^https?://[^/]+/##; s#\.git$##')"
+
+if [ "$BRANCH" = "$BASE" ]; then
+  echo "==> On '$BASE' — no PR needed."
+else
+  echo ""
+  echo "==> Open a pull request ($BRANCH -> $BASE):"
+  echo "    https://github.com/$SLUG/compare/$BASE...$BRANCH?expand=1"
+fi
