@@ -24,7 +24,7 @@
     <meta name="twitter:image" content="https://trinovtech.in/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <title>Trinovtech — Software, Embedded, IoT, AI & Cloud Solutions</title>
     <script type="application/ld+json" data-seo="static">
       {
@@ -50,13 +50,13 @@
         ]
       }
     </script>
-    <!-- Set the colour theme before first paint to avoid a flash. Uses the
-         saved preference, else the OS setting. The toggle updates both. -->
+    <!-- Set the colour theme before first paint to avoid a flash. The site
+         always follows the device's light/dark setting. -->
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('theme');
-          var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          try { localStorage.removeItem('theme'); } catch (e) {} // drop old toggle choice
+          var theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1220' : '#163a5c');

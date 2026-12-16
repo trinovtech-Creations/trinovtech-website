@@ -1,20 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { WarpContext } from './warp.js'
 import ScrollProgress from './components/ScrollProgress.jsx'
 import PageLoader from './components/PageLoader.jsx'
 import SEO from './components/SEO.jsx'
-import Navbar from './components/Navbar.jsx'
+import SystemTheme from './components/SystemTheme.jsx'
+import Logo from './components/Logo.jsx'
 import Footer from './components/Footer.jsx'
 import FloatingActions from './components/FloatingActions.jsx'
-import Home from './pages/Home.jsx'
-import ServicesPage from './pages/ServicesPage.jsx'
-import SolutionsPage from './pages/SolutionsPage.jsx'
-import WorkPage from './pages/WorkPage.jsx'
-import ProductsPage from './pages/ProductsPage.jsx'
 import AppDetail from './pages/AppDetail.jsx'
 import WebAppDetail from './pages/WebAppDetail.jsx'
-import AboutPage from './pages/AboutPage.jsx'
 import WhyDetail from './pages/WhyDetail.jsx'
 import ServiceDetail from './pages/ServiceDetail.jsx'
 import FeatureDetail from './pages/FeatureDetail.jsx'
@@ -27,6 +22,7 @@ import IndustryDetail from './pages/IndustryDetail.jsx'
 import AboutPillarDetail from './pages/AboutPillarDetail.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import TermsConditions from './pages/TermsConditions.jsx'
+import OverviewSlides from './pages/OverviewSlides.jsx'
 import { IconDefs } from './components/Icon.jsx'
 
 // On navigation: scroll to the hashed section if present, otherwise to the top.
@@ -49,6 +45,10 @@ function ScrollManager() {
 export default function App() {
   const { pathname } = useLocation()
   const [loading, setLoading] = useState(true)
+  // No menu bar on any page; the footer carries the site links. The home page is
+  // the whole site on full-screen slides with the footer after the last slide.
+  // /services, /solutions, /work, /products and /about redirect to their slide.
+  const slidesHome = pathname === '/'
   // App-level page-transition overlay: a transparent pixel zoom that plays
   // over the destination page (so the next screen shows through it).
   const [warp, setWarp] = useState(false)
@@ -72,19 +72,21 @@ export default function App() {
       <IconDefs />
       <SEO />
       <PageLoader show={loading} />
-      <ScrollProgress />
+      {!slidesHome && <ScrollProgress />}
       <ScrollManager />
-      <Navbar />
+      <SystemTheme />
+      {/* the only header element: the logo, pinned top left */}
+      <div className="top-logo"><Logo /></div>
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<ServicesPage />} />
-          <Route path="/solutions" element={<SolutionsPage />} />
-          <Route path="/work" element={<WorkPage />} />
-          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/" element={<OverviewSlides />} />
+          <Route path="/services" element={<Navigate to="/#services" replace />} />
+          <Route path="/solutions" element={<Navigate to="/#solutions" replace />} />
+          <Route path="/work" element={<Navigate to="/#work" replace />} />
+          <Route path="/products" element={<Navigate to="/#products" replace />} />
           <Route path="/products/web/:slug" element={<WebAppDetail />} />
           <Route path="/products/:slug" element={<AppDetail />} />
-          <Route path="/about" element={<AboutPage />} />
+          <Route path="/about" element={<Navigate to="/#about" replace />} />
           <Route path="/why-choose-us/:slug" element={<WhyDetail />} />
           <Route path="/how-we-work/:slug" element={<ProcessDetail />} />
           <Route path="/services/:slug" element={<ServiceDetail />} />
@@ -97,10 +99,11 @@ export default function App() {
           <Route path="/about/:slug" element={<AboutPillarDetail />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsConditions />} />
-          <Route path="*" element={<Home />} />
+          <Route path="/overview" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      <Footer />
+      {!slidesHome && <Footer />}
       <FloatingActions />
     </div>
     </WarpContext.Provider>

@@ -18,7 +18,7 @@ const SITE = 'https://trinovtech.in'
 const lastmod = new Date().toISOString().slice(0, 10)
 
 // Indexable routes. Privacy/Terms are intentionally excluded (noindex).
-const staticPaths = ['/', '/services', '/solutions', '/work', '/products', '/about']
+const staticPaths = ['/'] // /services, /solutions, /work, /products, /about are slides on /
 const dynamicPaths = [
   ...services.map((s) => `/services/${s.slug}`),
   ...solutions.map((s) => `/solutions/${s.slug}`),
