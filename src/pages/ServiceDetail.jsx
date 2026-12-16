@@ -4,6 +4,7 @@ import { getTechnologyByName } from '../data/technologies.js'
 import Icon from '../components/Icon.jsx'
 import Aurora from '../components/Aurora.jsx'
 import Reveal from '../components/Reveal.jsx'
+import RoadPage from '../components/RoadPage.jsx'
 
 // Shared engagement process — same dependable approach across every service.
 // Each step links to its /how-we-work/:slug detail page.
@@ -33,7 +34,9 @@ export default function ServiceDetail() {
 
   const others = services.filter((s) => s.slug !== service.slug)
 
+  // RoadPage: the page drops flat and scrolling drives over it (large screens)
   return (
+    <RoadPage key={service.slug}>
     <article className="svc">
       {/* Hero */}
       <header className="svc-hero">
@@ -186,5 +189,6 @@ export default function ServiceDetail() {
         </div>
       </section>
     </article>
+    </RoadPage>
   )
 }

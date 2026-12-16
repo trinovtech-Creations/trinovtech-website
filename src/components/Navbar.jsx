@@ -1,16 +1,27 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
-import ThemeToggle from './ThemeToggle.jsx'
+import SystemTheme from './SystemTheme.jsx'
 
+// Every item is a slide on the one-page home (/#id).
 const links = [
   { id: 'home', label: 'Home', to: '/' },
-  { id: 'services', label: 'Services', to: '/services' },
-  { id: 'solutions', label: 'Solutions', to: '/solutions' },
-  { id: 'work', label: 'Work', to: '/work' },
-  { id: 'products', label: 'Products', to: '/products' },
-  { id: 'about', label: 'About', to: '/about' },
+  { id: 'services', label: 'Services', to: '/#services' },
+  { id: 'solutions', label: 'Solutions', to: '/#solutions' },
+  { id: 'work', label: 'Work', to: '/#work' },
+  { id: 'products', label: 'Products', to: '/#products' },
+  { id: 'about', label: 'About', to: '/#about' },
 ]
+
+// Detail pages keep their parent item highlighted (e.g. /services/ai → Services).
+const sectionForPath = (path) => {
+  if (path.startsWith('/services') || path.startsWith('/technologies')) return 'services'
+  if (path.startsWith('/solutions') || path.startsWith('/industries')) return 'solutions'
+  if (path.startsWith('/work') || path.startsWith('/projects')) return 'work'
+  if (path.startsWith('/products')) return 'products'
+  if (path.startsWith('/about') || path.startsWith('/why-choose-us') || path.startsWith('/how-we-work')) return 'about'
+  return null
+}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -19,9 +30,23 @@ export default function Navbar() {
   const location = useLocation()
   const path = location.pathname
 
-  // Highlight the nav item for the current route. `/services/:slug` etc. keep
-  // their parent ("Services") highlighted; Home only matches the exact root.
-  const isActive = (to) => (to === '/' ? path === '/' : path.startsWith(to))
+  // On the home page the slides report which section is on screen.
+  const [slideId, setSlideId] = useState(null)
+  useEffect(() => {
+    const on = (e) => setSlideId(e.detail)
+    window.addEventListener('tnt:slide', on)
+    return () => window.removeEventListener('tnt:slide', on)
+  }, [])
+  const current = path === '/' ? (slideId === 'contact' ? null : slideId || 'home') : sectionForPath(path)
+  const isActive = (id) => id === current
+
+  // On the home page, scroll to the slide directly (also when the hash is unchanged).
+  const goTo = (e, id) => {
+    setOpen(false)
+    if (path !== '/') return
+    e.preventDefault()
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  }
 
   // Add a solid background once the page is scrolled past the hero.
   useEffect(() => {
@@ -31,8 +56,8 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // "Contact Us" jumps to the contact block, which lives on every main page.
-  // On a page without one (e.g. a detail page), fall back to Home's contact.
+  // "Contact Us" jumps to the contact slide on the home page; from a detail
+  // page it opens the home page there.
   const goContact = (e) => {
     e.preventDefault()
     setOpen(false)
@@ -52,9 +77,9 @@ export default function Navbar() {
             <Link
               key={l.id}
               to={l.to}
-              className={`nav__link ${isActive(l.to) ? 'active' : ''}`}
+              className={`nav__link ${isActive(l.id) ? 'active' : ''}`}
               style={{ '--i': i }}
-              onClick={() => setOpen(false)}
+              onClick={(e) => goTo(e, l.id)}
             >
               {l.label}
             </Link>
@@ -62,7 +87,7 @@ export default function Navbar() {
           <a href="/#contact" className="btn btn--primary nav__cta" style={{ '--i': links.length }} onClick={goContact}>Contact Us</a>
         </nav>
 
-        <ThemeToggle />
+        <SystemTheme />
 
         <button
           className={`hamburger ${open ? 'hamburger--active' : ''}`}

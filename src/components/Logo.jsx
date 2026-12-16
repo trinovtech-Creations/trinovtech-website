@@ -15,7 +15,10 @@ export default function Logo({ usePng = true }) {
   const toTop = (e) => {
     e.preventDefault()
     if (location.pathname === '/') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      // Home is the slides page, which scrolls inside its own container.
+      const slides = document.querySelector('.ov')
+      if (slides) slides.scrollTo({ top: 0, behavior: 'smooth' })
+      else window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
       navigate('/')
     }
