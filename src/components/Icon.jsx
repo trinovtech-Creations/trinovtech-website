@@ -268,6 +268,28 @@ const PATHS = {
       <path d="M14.6 6.6c.55-.7 1-1.65.85-2.6-.85.05-1.9.6-2.5 1.3-.5.6-1 1.6-.85 2.5.9.05 1.85-.45 2.5-1.2z" />
     </>
   ),
+  // the parts of fufu: the console (its screen unit), the keypad joystick and the slots (the cubes use `cube`)
+  console: (
+    <>
+      <rect x="4" y="5" width="16" height="11" rx="1.8" />
+      <path d="M8 9h5M8 12h8M12 16v3.5M8.5 19.5h7" />
+    </>
+  ),
+  joystick: (
+    <>
+      <rect x="3.5" y="14" width="17" height="6" rx="2" />
+      <circle cx="8.5" cy="6" r="2.2" />
+      <path d="M8.5 8.2V14M14 17h.01M17 17h.01" />
+    </>
+  ),
+  slots: (
+    <>
+      <rect x="3" y="8" width="18" height="8" rx="1.8" />
+      <rect x="5.4" y="10.4" width="3.2" height="3.2" rx="0.5" />
+      <rect x="10.4" y="10.4" width="3.2" height="3.2" rx="0.5" />
+      <rect x="15.4" y="10.4" width="3.2" height="3.2" rx="0.5" />
+    </>
+  ),
   playstore: (
     <>
       <path d="M5 3.2l13 8.8-13 8.8z" />

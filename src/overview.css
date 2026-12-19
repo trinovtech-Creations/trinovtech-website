@@ -694,9 +694,39 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 .pro-cell__title { font-size: 1.02rem; line-height: 1.35; font-weight: 600; padding-right: 18px; }
 .pro-cell__text { font-size: 0.9rem; color: var(--text-muted); }
 .pro-cell .pro-arrow { position: absolute; right: 22px; bottom: 22px; }
-.pro-cell--product { justify-content: center; min-height: 200px; padding: 34px; }
-.pro-cell--product .pro-cell__title { font-size: 1.5rem; letter-spacing: -0.01em; color: var(--navy); }
+.pro-cell--product { flex-direction: row; align-items: center; gap: 18px; min-height: 0; padding: 22px 26px; }
+.pro-cell--product .pro-app { width: 52px; height: 52px; border-radius: 15px; flex: none; }
+.pro-cell__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pro-cell--product .pro-cell__title { padding-right: 0; font-size: 1.3rem; letter-spacing: -0.01em; color: var(--navy); }
 .pro-app { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 17px; color: #fff; background: var(--gradient); box-shadow: 0 14px 30px -16px rgba(22, 58, 92, 0.7); }
+/* 05 Products: the product that is on its way (name, partner, what it is, its parts, whom to ask) */
+.pro-soon {
+  display: grid; gap: 16px; margin-bottom: 22px; padding: 26px 28px;
+  border: 1px solid var(--border-strong); border-radius: 20px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 62%);
+  box-shadow: 0 24px 50px -36px rgba(22, 58, 92, 0.55);
+}
+.pro-soon__head { display: flex; align-items: center; gap: 16px; }
+.pro-soon__id { min-width: 0; }
+.pro-soon__name { display: block; font-size: 1.9rem; line-height: 1.05; letter-spacing: -0.02em; color: var(--navy); }
+.pro-soon__with { display: block; margin-top: 4px; font-size: 0.88rem; color: var(--text-muted); }
+.pro-soon__tag {
+  margin-left: auto; align-self: flex-start; padding: 7px 13px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.pro-soon__text { margin: 0; max-width: 62ch; font-size: 0.98rem; line-height: 1.55; color: var(--text); }
+.pro-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pro-parts li {
+  display: flex; align-items: center; gap: 9px; min-width: 0; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2);
+  font-size: 0.9rem; font-weight: 600; line-height: 1.25; color: var(--text);
+}
+.pro-parts .icon { flex: none; }
+.pro-soon__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; font-size: 0.95rem; color: var(--text-muted); }
+.pro-soon__ask strong { color: var(--text); }
+.pro-soon__ask a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); }
+.pro-soon__ask a:hover { text-decoration: underline; }
 
 /* 04 Work: featured case */
 .pro-case {
@@ -743,6 +773,19 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 @media (max-width: 640px) {
   .pro-grid--5, .pro-grid--2 { grid-template-columns: 1fr 1fr; }
   .pro-cell { min-height: 0; padding: 18px 14px; gap: 10px; }
+  .pro-cell--product { padding: 14px 12px; gap: 12px; }
+  .pro-cell--product .pro-app { width: 40px; height: 40px; border-radius: 12px; }
+  .pro-cell--product .pro-cell__title { font-size: 1.02rem; }
+  .pro-soon { gap: 12px; margin-bottom: 16px; padding: 18px 16px; border-radius: 16px; }
+  .pro-soon__head { flex-wrap: wrap; gap: 12px; }
+  .pro-soon .pro-app { width: 46px; height: 46px; border-radius: 13px; }
+  .pro-soon__name { font-size: 1.55rem; }
+  .pro-soon__id { flex: 1 1 calc(100% - 60px); }
+  .pro-soon__tag { margin-left: 0; order: 3; }
+  .pro-soon__ask { font-size: 0.88rem; }
+  .pro-soon__text { font-size: 0.92rem; line-height: 1.5; }
+  .pro-parts { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pro-parts li { padding: 8px 10px; font-size: 0.86rem; }
   .pro-svc { grid-template-columns: 1fr; }
   .pro-stats { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .pro-tabs { margin-top: 20px; }
@@ -752,6 +795,8 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   .pro-tab { padding: 11px 4px; }
   .pro-svc__item { padding: 15px 0; }
   .pro-cell { min-height: 140px; padding: 22px 20px; }
+  .pro-cell--product { min-height: 0; padding: 16px 22px; }
+  .pro-soon { gap: 12px; margin-bottom: 16px; padding: 20px 24px; }
   .pro-header { margin-bottom: 30px; }
   .pro-step { padding: 18px 4px; }
   .pro-contact a, .pro-contact__static { padding: 16px 4px; }
@@ -1034,20 +1079,40 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 .rd-loc.is-off { opacity: 0.24 !important; }
 .rd-loc.is-on .rd-loc__sym { background: rgb(var(--tint)); border-color: color-mix(in srgb, rgb(var(--tint)) 70%, #0b1b2b); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 3px 0 color-mix(in srgb, rgb(var(--tint)) 62%, #0b1b2b), 0 0 0 4px rgba(var(--tint), 0.25), 0 9px 12px -6px rgba(13, 36, 56, 0.5); }
 
-/* tablet and phone: heading, then the pins as a list with their services */
+/* Tablet and phone without the page road (reduced motion, a very low screen):
+   heading, then the pins as a list with their services. */
 @media (max-width: 1100px) {
-  .rd-map, .rd-zones, .rd-locs, .rd-end { display: none; }
-  .rd { height: auto; }
-  .rc { position: relative; left: auto; top: auto; transform: none; width: 100%; height: 200px; margin-bottom: 24px; }
-  .rc { height: 170px; }
-  .rd-pins { position: static; display: flex; flex-direction: column; gap: 14px; pointer-events: auto; }
-  .rd-pin { position: relative; left: auto !important; top: auto !important; width: auto; height: auto; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid rgb(var(--tint)); }
-  .rd-pin__btn { position: static; width: auto; height: auto; display: flex; align-items: center; gap: 12px; cursor: default; }
-  .rd-pin__art { width: 58px; height: 58px; flex: none; }
-  .rd-pin__label { position: static; transform: none !important; box-shadow: none; border: 0; padding: 0; background: none; text-align: left !important; align-items: flex-start !important; max-width: none; }
-  .rd-pin__list { position: static; width: auto; height: auto; overflow: visible; clip: auto; list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .rd-pin__list a { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; color: var(--text); background: rgba(var(--tint), 0.08); border: 1px solid rgba(var(--tint), 0.2); }
+  .ov-slide:not(.ov-road__sheet) .rd-map, .ov-slide:not(.ov-road__sheet) .rd-zones, .ov-slide:not(.ov-road__sheet) .rd-locs, .ov-slide:not(.ov-road__sheet) .rd-end { display: none; }
+  .ov-slide:not(.ov-road__sheet) .rd { height: auto; }
+  .ov-slide:not(.ov-road__sheet) .rc { position: relative; left: auto; top: auto; transform: none; width: 100%; height: 170px; margin-bottom: 24px; }
+  .ov-slide:not(.ov-road__sheet) .rd-pins { position: static; display: flex; flex-direction: column; gap: 14px; pointer-events: auto; }
+  .ov-slide:not(.ov-road__sheet) .rd-pin { position: relative; left: auto !important; top: auto !important; width: auto; height: auto; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid rgb(var(--tint)); }
+  .ov-slide:not(.ov-road__sheet) .rd-pin__btn { position: static; width: auto; height: auto; display: flex; align-items: center; gap: 12px; cursor: default; }
+  .ov-slide:not(.ov-road__sheet) .rd-pin__art { width: 58px; height: 58px; flex: none; }
+  .ov-slide:not(.ov-road__sheet) .rd-pin__label { position: static; transform: none !important; box-shadow: none; border: 0; padding: 0; background: none; text-align: left !important; align-items: flex-start !important; max-width: none; }
+  .ov-slide:not(.ov-road__sheet) .rd-pin__list { position: static; width: auto; height: auto; overflow: visible; clip: auto; list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ov-slide:not(.ov-road__sheet) .rd-pin__list a { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; color: var(--text); background: rgba(var(--tint), 0.08); border: 1px solid rgba(var(--tint), 0.2); }
+  /* With the page road the map is there on these screens too: as tall as the screen leaves room for, and never taller than it. */
+  .ov-road__sheet .rd { height: clamp(330px, calc(100svh - 168px), 880px); }
+  .ov-road__sheet.ov-slide { padding-bottom: 28px; }
 }
+/* The map on a small screen (.rd--compact, set by the slide from the map's own size): a thinner road, smaller
+   landmarks with short labels, and the services as small markers without their names (the drive shows those). */
+.rd--compact { --tube: clamp(6px, 1.9vw, 14px); }
+.rd--compact .rd-pins { --lm: clamp(38px, 10.5vw, 64px); }
+.rd--compact .rd-pin__label { max-width: 96px; padding: 3px 7px; border-radius: 8px; gap: 0; }
+.rd--compact .rd-pin__label strong { font-size: 0.62rem; line-height: 1.15; }
+.rd--compact .rd-pin__n { font-size: 0.56rem; }
+.rd--compact .rd-pin__label small { display: none; }
+.rd--compact .rd-locs { --s: clamp(30px, 8.4vw, 46px); }
+.rd--compact .rd-loc { height: var(--s); }
+.rd--compact .rd-loc__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rd--compact .rd-loc__pin { width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.3); border-width: 2px; }
+.rd--compact .rd-loc__sym { width: calc(var(--s) * 0.68); height: calc(var(--s) * 0.62); margin-top: calc(var(--s) * -0.07); border-radius: 26%; }
+.rd--compact .rd-end { font-size: 0.56rem; padding: 3px 7px; }
+/* the writing on two lines (.rd--stack): the heading goes under the second line, on the left */
+.rd--stack .rc { left: 39%; top: 90%; width: 72%; height: 17%; }
+.rd--stack .rd-end--start { left: 0; }
 @media (prefers-reduced-motion: reduce) {
   .rd-road { stroke-dashoffset: 0; animation: none !important; }
   .rd-road--line, .rd-dot { opacity: 1; }
@@ -1089,7 +1154,7 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   padding: var(--run) var(--sh) 0; transform-origin: 50% 100%; will-change: transform;
 }
 /* the asphalt and its paint */
-.pr--on .pr-plane, .ov-road__tar {
+.pr--on .pr-plane {
   background:
     /* centre line of the road beyond the page */
     repeating-linear-gradient(to bottom, var(--pr-paint) 0 74px, transparent 74px 180px) 50% 0 / 10px var(--run) no-repeat,
@@ -1120,143 +1185,66 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   background: linear-gradient(to bottom, var(--pr-haze) 0%, var(--pr-haze) 14%, transparent 100%);
 }
 
-/* ---------- Page road on a home slide: the Services map drops flat and we drive over it (RoadSlide.jsx) ---------- */
+/* ---------- Page road on a home slide: the Services map drops flat and we drive along its road (RoadSlide.jsx) ---------- */
 /* The block is one screen (the upright slide) plus --extra hundredths of a
-   screen (set by RoadSlide): the stretch scrolled while the slide drops, then
-   the walk along the road. */
+   screen (set by RoadSlide): the stretch scrolled while the slide drops, the
+   zoom to the start of the road, and the drive from stop to stop. */
 .ov-road {
   z-index: 1; height: calc(100vh + var(--extra, 116) * 1vh); height: calc(100dvh + var(--extra, 116) * 1dvh);
   /* the part added to the screen's height, in whole px: with a fraction of a px
      here, the slides below would start between pixels and snapping drifts */
   height: calc(100dvh + round(var(--extra, 116) * 1dvh, 1px));
   scroll-snap-align: start; scroll-snap-stop: always;
-  /* the road must outrun the walk: as long as the walk, and then 3.6 screens more, so its far end stays out of sight in the haze */
-  --run: calc((var(--extra, 116) + 360) * 1vh); --run: calc((var(--extra, 116) + 360) * 1dvh);
-  --hw: clamp(280px, min(30vw, 50vh), 620px); /* a hologram's width: the map's measure across (the locations are this far left and right of the middle) */
+  --hw: clamp(200px, max(min(30vw, 50vh), min(68vw, 34vh)), 620px); /* a hologram's width (RoadSlide sets the same, in px) */
 }
 .ov-road__stage {
   position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
-  perspective: 125vh; perspective-origin: 50% 32%;
+  perspective: 125vh; perspective-origin: 50% 32%; /* the eye (RoadSlide sets the distance in px, for the screen as it is) */
+  touch-action: pinch-zoom; /* a swipe here is a step of the drive (the slides' touch handling), not a scroll */
 }
-/* Ground, asphalt, the slide's paper backing and the haze come in with the
-   tilt (set by RoadSlide): upright, the slide looks as it does without them. */
+/* Ground, the slide's paper backing and the haze come in with the tilt (set
+   by RoadSlide): upright, the slide looks as it does without them. */
 .ov-road__ground { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(to bottom, var(--pr-haze) 0%, var(--pr-land) 52%); }
-.ov-road__plane {
-  position: absolute; left: calc(var(--sh) * -1); right: calc(var(--sh) * -1); bottom: 0;
-  padding: var(--run) var(--sh) 0; transform-origin: 50% 100%; will-change: transform;
-  transform-style: preserve-3d; /* the holograms stand up out of it */
-}
-.ov-road__tar { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.ov-road__sheet.ov-slide { scroll-snap-align: none; } /* the block is the snap point, not the slide inside it */
+/* the map of light we drive over, and the marker and lights on it: two canvases as large as the stage (mapDrive.js) */
+.ov-road__map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* the upright slide: tilted back about the bottom edge of the screen as it falls */
+.ov-road__plane { position: absolute; inset: 0; transform-origin: 50% 100%; will-change: transform; }
+.ov-road__sheet.ov-slide { scroll-snap-align: none; transform-origin: 0 0; } /* the block is the snap point, not the slide inside it; RoadSlide keeps it on the ground as the view zooms in */
+.ov-road.is-flat .ov-road__sheet { will-change: transform, opacity; } /* enlarged as it is, without being drawn again */
 .ov-road__paper { position: absolute; inset: 0; z-index: 0; opacity: 0; pointer-events: none; background: var(--bg); }
-
-/* ---------- The hologram map: the ground the holograms stand on (HoloFloor.jsx) ---------- */
-/* A city map drawn in light on dark glass, 9.6 hologram widths across (as
-   HoloFloor draws it) and as long as the plane. Every line keeps its width
-   in px, whatever the drawing is stretched to. The districts take their
-   area's colour (--tint, from the .rd--* classes). */
-.ov-road__floor {
-  --tint: 96, 165, 235; /* the ground outside the districts */
-  --glass: #050c19;
-  position: absolute; left: 50%; bottom: 0; width: calc(var(--hw) * 9.6); height: 100%; margin-left: calc(var(--hw) * -4.8);
-  opacity: 0; pointer-events: none; background: var(--glass);
-  will-change: opacity; /* its own layer: it comes in with the tilt without being drawn again */
-}
-.hm { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hm path { fill: none; vector-effect: non-scaling-stroke; }
-.hm .hm-strip { fill: rgba(var(--tint), 0.08); }
-.hm .hm-block { fill: rgba(var(--tint), 0.11); stroke: rgba(var(--tint), 0.36); stroke-width: 1px; stroke-linejoin: round; }
-.hm-street { stroke: rgba(var(--tint), 0.42); stroke-width: 1.5px; }
-.hm-street--wide { stroke: rgba(var(--tint), 0.64); stroke-width: 3.5px; }
-.hm .hm-park { fill: rgba(40, 210, 150, 0.13); stroke: rgba(60, 225, 165, 0.55); stroke-width: 1px; stroke-dasharray: 3 4; stroke-linejoin: round; }
-.hm-river { stroke-linecap: round; stroke-linejoin: round; }
-.hm-river--bank { stroke: rgba(96, 190, 255, 0.8); stroke-width: 66px; }
-.hm-river--bed { stroke: var(--glass); stroke-width: 62px; }
-.hm-river--water { stroke: rgba(40, 140, 255, 0.26); stroke-width: 62px; }
-.hm-river--flow { stroke: rgba(150, 215, 255, 0.55); stroke-width: 1.5px; stroke-dasharray: 26 34; }
-.hm-border { stroke: color-mix(in srgb, rgb(var(--tint)) 70%, #fff); stroke-width: 3px; stroke-dasharray: 3 9; stroke-linecap: round; }
-/* the route: the road of the Services map again, in light (two edge lines and a dashed centre line) */
-.hm-road { stroke-linejoin: round; }
-.hm-road--glow { stroke: rgba(var(--tint), 0.17); stroke-width: 66px; }
-.hm-road--edge { stroke: color-mix(in srgb, rgb(var(--tint)) 55%, #fff); stroke-width: 30px; }
-.hm-road--bed { stroke: var(--glass); stroke-width: 25px; }
-.hm-road--lane { stroke: rgba(var(--tint), 0.28); stroke-width: 25px; }
-.hm-road--line { stroke: rgba(255, 255, 255, 0.92); stroke-width: 2.5px; stroke-dasharray: 16 14; }
-/* a location: a stop on the route, a side street, and the spot the hologram stands on (dots are short stubs of line with round ends) */
-.hm-spur { stroke: rgba(var(--tint), 0.9); stroke-width: 2.5px; stroke-dasharray: 7 6; }
-.hm-dot { stroke-linecap: round; }
-.hm-dot--spot { stroke: rgba(var(--tint), 0.75); stroke-width: 20px; }
-.hm-dot--spot-in { stroke: var(--glass); stroke-width: 14px; }
-.hm-dot--stop { stroke: #fff; stroke-width: 27px; }
-.hm-dot--stop-in { stroke: var(--glass); stroke-width: 20px; }
-.hm-dot--stop-core { stroke: color-mix(in srgb, rgb(var(--tint)) 60%, #fff); stroke-width: 10px; }
-/* a district's name, written on the ground just inside its border: the number left of the route, the name right of it.
-   It is turned with the street grid, and drawn tall, because we read it lying down. */
-.hm-name {
-  position: absolute; left: 50%; bottom: calc((var(--d) + 1.3) * 1vh); bottom: calc((var(--d) + 1.3) * 1dvh);
-  width: calc(var(--hw) * 3); margin: 0 0 0 calc(var(--hw) * -1.5);
-  display: grid; grid-template-columns: 1fr 1fr; column-gap: 62px; align-items: baseline;
-  transform: rotate(-7deg) scaleY(1.45); transform-origin: 50% 100%; white-space: nowrap;
-  font: 800 clamp(20px, 3.3vh, 44px)/1 var(--display);
-  color: color-mix(in srgb, rgb(var(--tint)) 55%, #fff); text-shadow: 0 0 0.5em rgba(var(--tint), 0.95);
-}
-/* the lights on the route: only while the hologram is on */
-.hm--lights { will-change: transform; }
-.ov-road:not(.is-holo) .hm--lights { display: none; }
-.hm-light { stroke: #fff; stroke-width: 7px; stroke-linecap: round; }
-.hm-light--halo { stroke: rgba(150, 225, 255, 0.42); stroke-width: 22px; }
-.hm-name__n { justify-self: end; }
-.hm-name__t i { margin-left: 0.9em; font-style: normal; font-weight: 600; font-size: 0.5em; opacity: 0.85; }
 
 /* ---------- The slide as a hologram (RoadSlide.jsx sets .is-holo on the block from part of the way down) ---------- */
 /* a hologram is seen in the dark: on a light site too, the land and the haze round the map are dark */
 .ov-road--holo, [data-theme="dark"] .ov-road--holo { --pr-land: #050c19; --pr-haze: #08111f; }
 /* a line of light runs up the map, from our feet into the distance, as it switches on */
 .ov-road__scan {
-  position: absolute; z-index: 2; left: 50%; bottom: 0; width: calc(var(--hw) * 9.6); height: 9vh; margin-left: calc(var(--hw) * -4.8);
+  position: absolute; z-index: 2; left: -100%; bottom: 0; width: 300%; height: 9vh;
   opacity: 0; pointer-events: none;
   background: linear-gradient(to top, rgba(120, 215, 255, 0) 0%, rgba(120, 215, 255, 0.26) 70%, rgba(215, 245, 255, 0.95) 100%);
 }
 .ov-road.is-holo .ov-road__scan { animation: holo-scan 1.5s cubic-bezier(0.2, 0.6, 0.3, 1) both; }
 @keyframes holo-scan { 0% { opacity: 1; transform: translateY(0); } 80% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-330vh); } }
 @media (prefers-reduced-motion: reduce) {
-  .ov-road.is-holo .ov-road__scan, .ov-holo.is-on .ov-holo__pad::after { animation: none; }
-  .ov-road .hm--lights { display: none; }
+  .ov-road.is-holo .ov-road__scan { animation: none; }
 }
 /* the slide's colours change in one go (see RoadSlide): nothing in it fades over meanwhile, but the road's glow */
 .ov-road__sheet.is-switching *:not(.rd-map--neon), .ov-road__sheet.is-switching *::before, .ov-road__sheet.is-switching *::after { transition: none !important; }
 /* a rim of light round the slide as it lies on the map */
 .ov-road.is-holo .ov-road__paper { box-shadow: 0 0 0 2px rgba(120, 215, 255, 0.8), 0 0 46px 8px rgba(70, 170, 255, 0.42); }
 
-/* ---------- Holograms along the page road: the slide's contents stand left and right of the road (RoadSlide.jsx) ---------- */
-/* A hologram is a point on the road (--d hundredths of a screen from the
-   slide's near edge), with a pad of light lying on the ground and a small
-   panel standing over it. RoadSlide turns the panel to face the screen, fades
-   it in as the slide lands and out as we walk past it, and marks the ones in
+/* ---------- Holograms along the drive: the services stand beside the road (RoadSlide.jsx) ---------- */
+/* A hologram is a small panel standing on a spot of the ground (its pad of
+   light and the side street to it are drawn with the map). RoadSlide puts it
+   on the screen where that spot is, at the size the ground has there, fades
+   it in as we come to its stop and out as we drive on, and marks the ones in
    sight with .is-on. */
+.ov-road__holos { position: absolute; inset: 0; pointer-events: none; }
 .ov-holo {
   --glow: rgb(var(--tint, 14, 150, 200));
   --glow: color-mix(in srgb, rgb(var(--tint, 14, 150, 200)) 62%, #fff);
-  position: absolute; left: 50%; bottom: calc(var(--d) * 1vh); bottom: calc(var(--d) * 1dvh); width: 0; height: 0;
-  transform-style: preserve-3d; pointer-events: none;
+  position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none;
 }
-.ov-holo--left { margin-left: calc(var(--hw) * -1); }
-.ov-holo--right { margin-left: var(--hw); }
 .ov-holo:not(.is-on) > * { visibility: hidden; }
-.ov-holo__pad {
-  position: absolute; left: calc(var(--hw) * -0.2); top: calc(var(--hw) * -0.2); width: calc(var(--hw) * 0.4); height: calc(var(--hw) * 0.4);
-  border-radius: 50%; opacity: 0; transform: translateZ(1px);
-  /* a location on the map: rings round the spot, and a light under the panel */
-  background:
-    radial-gradient(circle, rgba(var(--tint), 0.7) 0%, rgba(var(--tint), 0.3) 26%, rgba(var(--tint), 0) 60%),
-    repeating-radial-gradient(circle, transparent 0 17%, rgba(var(--tint), 0.5) 17% 18%, transparent 18% 33%);
-  box-shadow: inset 0 0 0 2px var(--glow), inset 0 0 0 8px rgba(var(--tint), 0.16), 0 0 22px rgba(var(--tint), 0.5);
-}
-/* a ring that spreads from the location, again and again, while it is in sight */
-.ov-holo__pad::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--glow); opacity: 0;
-}
-.ov-holo.is-on .ov-holo__pad::after { animation: hg-ping 2.8s ease-out calc(var(--k) * 0.41s) infinite; }
 .ov-holo__stand {
   position: absolute; left: calc(var(--hw) / -2); bottom: 0; width: var(--hw);
   transform-origin: 50% 100%; opacity: 0; pointer-events: auto;
@@ -1308,8 +1296,37 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   88% { opacity: 0.7; }
   100% { opacity: 1; transform: none; filter: none; }
 }
-@keyframes hg-ping { 0% { opacity: 0.9; transform: scale(0.25); } 70%, 100% { opacity: 0; transform: scale(1.45); } }
 @keyframes hg-flicker { 0%, 46%, 49%, 52%, 82%, 84.5%, 100% { opacity: 1; } 47.5% { opacity: 0.82; } 50.5% { opacity: 0.9; } 83% { opacity: 0.86; } }
+
+/* ---------- The sign over the drive: where we are on the road, and the ways out (RoadSlide.jsx) ---------- */
+.ov-road__hud {
+  --tint: 96, 165, 235;
+  position: absolute; z-index: 6; left: 50%; top: 18px; transform: translate(-50%, -14px);
+  display: flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); padding: 6px; border-radius: 999px; overflow: hidden;
+  color: #eaf6ff; background: rgba(7, 18, 36, 0.86); border: 1px solid rgba(var(--tint), 0.7);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 0 22px rgba(var(--tint), 0.35), 0 12px 30px -16px rgba(0, 0, 0, 0.8);
+  opacity: 0; visibility: hidden; transition: opacity 0.35s ease, transform 0.35s var(--ease-out), visibility 0s 0.35s, border-color 0.4s, box-shadow 0.4s;
+}
+.ov-road.is-driving .ov-road__hud { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.hud-now { display: flex; align-items: baseline; gap: 0.6em; min-width: 0; margin: 0; padding: 0 10px; font: 700 0.82rem/1.2 var(--display); white-space: nowrap; }
+.hud-n { font-weight: 800; color: color-mix(in srgb, rgb(var(--tint)) 60%, #fff); }
+.hud-name { overflow: hidden; text-overflow: ellipsis; }
+.hud-count { font-style: normal; font-weight: 600; font-size: 0.86em; color: rgba(234, 246, 255, 0.66); }
+.hud-btn {
+  flex: none; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: 700 0.74rem/1 var(--display); letter-spacing: 0.04em; color: #eaf6ff;
+  background: rgba(var(--tint), 0.18); border: 1px solid rgba(var(--tint), 0.55); transition: background 0.2s, border-color 0.2s;
+}
+.hud-btn:hover { background: rgba(var(--tint), 0.36); border-color: rgba(var(--tint), 0.95); }
+/* how far along the road we are */
+.hud-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(var(--tint), 0.22); }
+.hud-bar i { display: block; height: 100%; background: color-mix(in srgb, rgb(var(--tint)) 60%, #fff); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.6s var(--ease-out); }
+@media (max-width: 760px) {
+  /* a phone: under the logo, as wide as the screen allows; the area's number and the count stay, its long name gives way first */
+  .ov-road__hud { top: 62px; }
+  .hud-now { padding: 0 6px; font-size: 0.76rem; }
+  .hud-btn { padding: 7px 10px; }
+}
 
 /* ---------- Hero background: soft-focus scene + tech icon field ---------- */
 /* the circuit-to-cloud drawing sits slightly out of focus behind the text */
