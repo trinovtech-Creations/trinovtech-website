@@ -559,7 +559,7 @@ export function ProductsSlide() {
       <div className="pro-split__main">
         <div className="pro-soon ov-a ov-a--fade" style={d(3)}>
           <div className="pro-soon__head">
-            <span className="pro-soon__with">With our partner <b>{c.partner}</b></span>
+            <span className="pro-soon__with">Products from <b>{c.partner}</b></span>
             <span className="pro-soon__tag">{c.status}</span>
           </div>
           <div className="pro-duo">

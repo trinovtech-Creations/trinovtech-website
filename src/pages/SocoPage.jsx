@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { socoProduct as soco } from '../data/ourProducts.js'
-import { facts, band, videos, idea, journey, subjects, parts, features, numbers, glance, faq } from '../data/soco.js'
+import { facts, band, videos, idea, journey, subjects, parts, features, numbers, glance, faq, photoSets, blockWords } from '../data/soco.js'
 import { Films, Sect, PhoneMark } from './FufuPage.jsx'
 import '../fufu.css'
 import '../soco.css'
@@ -18,44 +18,63 @@ const TONES = ['coral', 'sky', 'sun', 'mint', 'grape']
 
 /* ---------- the blocks ---------- */
 
-function Block({ word, pin, value, unit, sign = '=', inner, hot, open, close }) {
+// A block, drawn after the real ones: an icon, the word on a label and, for a
+// line with values, a row of tiles ending in an empty slot.
+//   tiles  [text, kind]: kind 'val' | 'pin' | 'sign' (teal diamond) | 'blank' (white diamond) | 'unit'
+const ICON = { START: '▶', WHILE: '⟳', SET: '↑', WAIT: '◷', END: '■', '{': '{', '}': '}', IF: '?', CALL: '☎' }
+const set = (pin, v) => [[pin, 'pin'], ['=', 'sign'], [v, 'val']]
+const wait = (n) => [[n, 'val'], ['', 'blank'], ['s', 'unit']]
+
+function Block({ word, tiles, inner, wide, hot }) {
   return (
-    <div className={`so-block${inner ? ' is-inner' : ''}${hot ? ' is-hot' : ''}`}>
-      <b>{word}</b>
-      {open && <b>{'{'}</b>}
-      {close && <b>{'}'}</b>}
-      {pin && <i className="is-pin">{pin}</i>}
-      {/* as in the film: SET P3 = 1, but WAIT 1 ◆ s */}
-      {value != null && !unit && <i className="is-sign"><span>{sign}</span></i>}
-      {value != null && <i className="is-val">{value}</i>}
-      {unit && <i className="is-sign"><span /></i>}
-      {unit && <i className="is-unit">{unit}</i>}
+    <div className={`so-block${tiles ? ' has-tiles' : ''}${inner ? ' is-inner' : ''}${wide ? ' is-wide' : ''}${hot ? ' is-hot' : ''}`}>
+      <span className={`so-block__icon is-${ICON[word] ? word.replace(/[{}]/g, 'brace') : 'x'}`}>{ICON[word] ?? ''}</span>
+      <b className="so-block__word">{word}</b>
+      {tiles && (
+        <span className="so-block__tiles">
+          {tiles.map(([t, k], n) => <i key={n} className={`is-${k}`}><span>{t}</span></i>)}
+          <i className="is-slot" />
+        </span>
+      )}
     </div>
   )
 }
 
-// The program of the first project, the controller and the light. `wait`: the seconds of each WAIT.
-function Kit({ wait = 2, hot = false }) {
+// The controller, upright as in the photos: screen, four keys, a round pad, the light strip and the red button.
+function Controller({ small }) {
   return (
-    <div className="so-kit" style={{ '--period': `${wait * 2}s` }}>
-      <div className="so-prog" aria-label={`The program: while 1 equals 1, set P3 to 1, wait ${wait} seconds, set P3 to 0, wait ${wait} seconds.`}>
+    <div className={`so-ctrl${small ? ' so-ctrl--small' : ''}`}>
+      <span className="so-ctrl__screen"><i className="is-on">P3 = 1</i><i className="is-off">P3 = 0</i></span>
+      <span className="so-ctrl__keys"><i /><i /><i /><i /></span>
+      <span className="so-ctrl__pad"><i /></span>
+      <span className="so-ctrl__strip"><i /><i /><i /><b /></span>
+      <span className="so-ctrl__red" />
+    </div>
+  )
+}
+
+// The breadboard with its light (the yellow LED of the first project).
+const Board = ({ small }) => <div className={`so-board${small ? ' so-board--small' : ''}`}><span className="so-board__wire" /><span className="so-led" /></div>
+
+// The program of the first project, the controller and the light, as in the photos. `wait`: the seconds of each WAIT.
+function Kit({ wait: w = 2, hot = false }) {
+  return (
+    <div className="so-kit" style={{ '--period': `${w * 2}s` }}>
+      <div className="so-prog" aria-label={`The program: while 1 equals 1, set P3 to 0, wait ${w} seconds, set P3 to 1, wait ${w} seconds. End.`}>
         <Block word="START" />
-        <Block word="WHILE" pin="1" value="1" />
-        <Block word="" open />
-        <Block word="SET" pin="P3" value="1" inner />
-        <Block word="WAIT" value={wait} sign="" unit="s" inner hot={hot} />
-        <Block word="SET" pin="P3" value="0" inner />
-        <Block word="WAIT" value={wait} sign="" unit="s" inner hot={hot} />
-        <Block word="" close />
+        <Block word="WHILE" tiles={[['1', 'val'], ['=', 'sign'], ['1', 'val']]} />
+        <Block word="{" wide />
+        <Block word="SET" tiles={set('P3', '0')} inner />
+        <Block word="WAIT" tiles={wait(w)} inner hot={hot} />
+        <Block word="SET" tiles={set('P3', '1')} inner />
+        <Block word="WAIT" tiles={wait(w)} inner hot={hot} />
+        <Block word="}" wide />
+        <Block word="END" />
       </div>
       <div className="so-hw" aria-hidden="true">
-        <div className="so-ctrl">
-          <span className="so-ctrl__screen"><i className="is-on">P3 = 1</i><i className="is-off">P3 = 0</i></span>
-          <span className="so-ctrl__button" />
-          <span className="so-ctrl__name">Controller</span>
-        </div>
-        <span className="so-wire" />
-        <div className="so-board"><span className="so-led" /></div>
+        <span className="so-cable" />
+        <Controller />
+        <Board />
       </div>
     </div>
   )
@@ -64,9 +83,9 @@ function Kit({ wait = 2, hot = false }) {
 /* ---------- small drawings ---------- */
 
 const PART_ART = {
-  blocks: <div className="so-mini-prog"><Block word="SET" pin="P3" value="1" /><Block word="WAIT" value="1" sign="" unit="s" /></div>,
-  controller: <div className="so-ctrl so-ctrl--small"><span className="so-ctrl__screen"><i className="is-on">P3 = 1</i><i className="is-off">P3 = 0</i></span><span className="so-ctrl__button" /></div>,
-  build: <div className="so-board so-board--small"><span className="so-led" /></div>,
+  blocks: <div className="so-mini-prog"><Block word="SET" tiles={set('P3', '1')} /><Block word="WAIT" tiles={wait('1')} /></div>,
+  controller: <Controller small />,
+  build: <Board small />,
   book: (
     <svg className="so-book" viewBox="0 0 120 80" aria-hidden="true">
       <path className="b-page" d="M60 14C46 6 26 6 10 10v58c16-4 36-4 50 4Z" /><path className="b-page" d="M60 14c14-8 34-8 50-4v58c-16-4-36-4-50 4Z" />
@@ -82,10 +101,12 @@ const SUBJECT_ART = {
   think: <span className="so-sym">IF ?</span>,
 }
 
-const MENU = [['soco-watch', 'Film'], ['soco-idea', 'The idea'], ['soco-try', 'Try it'], ['soco-learn', 'Learning'], ['soco-kit', 'The kit'], ['soco-class', 'Classroom'], ['soco-facts', 'Facts'], ['soco-faq', 'Questions']]
+const MENU = [['soco-watch', 'Film'], ['soco-photos', 'Photos'], ['soco-idea', 'The idea'], ['soco-try', 'Try it'], ['soco-learn', 'Learning'], ['soco-kit', 'The kit'], ['soco-class', 'Classroom'], ['soco-facts', 'Facts'], ['soco-faq', 'Questions']]
 
 export default function SocoPage() {
   const [wait, setWait] = useState(1)
+  const [lang, setLang] = useState('english')
+  const shown = photoSets.find((x) => x.id === lang)
 
   // parts out of sight stand still (data-off: fufu.css stops their animations)
   const page = useRef(null)
@@ -134,7 +155,7 @@ export default function SocoPage() {
               <a className="fu-btn fu-btn--ghost" href="#soco-watch" onClick={go('soco-watch')}><span className="fu-btn__play" aria-hidden="true" />Watch the 5-minute film</a>
             </div>
             <ul className="fu-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>
-            <p className="fu-with">In collaboration with <b>{soco.partner}</b></p>
+            <p className="fu-with">A product from <b>{soco.partner}</b></p>
           </div>
           <div className="fu-hero__set"><Kit wait={1} /></div>
         </div>
@@ -156,7 +177,41 @@ export default function SocoPage() {
           <p className="fu-eyebrow">See the idea</p>
           <h2 className="fu-h2">Watch SoCo <span className="fu-mark">come to life.</span></h2>
           <Films list={videos} />
-          <p className="fu-note">A concept film from the team behind SoCo.</p>
+          <p className="fu-note">A concept film from Outside Frog Pvt Ltd, the makers of SoCo.</p>
+        </div>
+      </Sect>
+
+      {/* ---------- photos of the real kit ---------- */}
+      <Sect id="soco-photos" className="so-photos">
+        <div className="fu-wrap">
+          <p className="fu-eyebrow">The real kit</p>
+          <h2 className="fu-h2">Built, connected <span className="fu-mark">and running.</span></h2>
+          <p className="fu-lead">The first project on the real SoCo kit: the blocks, the controller and a light on a breadboard. The blocks come with their words in English, Hindi or Sanskrit.</p>
+          <div className="so-langs" role="tablist" aria-label="Words on the blocks">
+            {photoSets.map((x) => (
+              <button key={x.id} type="button" role="tab" aria-selected={x.id === lang} className={x.id === lang ? 'is-on' : ''} onClick={() => setLang(x.id)}>
+                {x.name}{x.native !== x.name && <span lang={x.id === 'hindi' ? 'hi' : 'sa'}>{x.native}</span>}
+              </button>
+            ))}
+          </div>
+          <div className={`so-gallery is-${shown.photos.length}`} role="tabpanel" aria-label={`Photos with ${shown.name} blocks`}>
+            {shown.photos.map((ph) => (
+              <a key={ph.src} href={ph.src} target="_blank" rel="noreferrer" className={ph.h > ph.w ? 'is-tall' : ''}>
+                <img src={ph.src} width={ph.w} height={ph.h} alt={ph.alt} loading="lazy" decoding="async" />
+              </a>
+            ))}
+          </div>
+          <table className="so-words">
+            <caption>The same program, the words on its blocks</caption>
+            <thead><tr><th scope="col">English</th><th scope="col">Hindi</th><th scope="col">Sanskrit</th></tr></thead>
+            <tbody>
+              {blockWords.map((x) => (
+                <tr key={x.en} className={lang === 'english' ? 'on-en' : lang === 'hindi' ? 'on-hi' : 'on-sa'}>
+                  <td>{x.en}</td><td lang="hi">{x.hi}</td><td lang="sa">{x.sa}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </Sect>
 
@@ -179,7 +234,7 @@ export default function SocoPage() {
             <span className="so-save__arrow" />
             <span className="so-save__chip">memory</span>
             <span className="so-save__arrow" />
-            <Block word="SET" pin="P3" value="1" />
+            <Block word="SET" tiles={set('P3', '1')} />
           </div>
         </div>
       </Sect>
@@ -310,8 +365,8 @@ export default function SocoPage() {
         <div className="fu-wrap">
           <div className="fu-askcard">
             <div className="so-askblocks" aria-hidden="true">
-              <Block word="IF" pin="SCHOOL" value="READY" />
-              <Block word="CALL" pin="US" />
+              <Block word="IF" tiles={[['SCHOOL', 'pin'], ['=', 'sign'], ['READY', 'val']]} />
+              <Block word="CALL" tiles={[['US', 'pin']]} inner />
             </div>
             <p className="fu-badge fu-badge--light"><i />{soco.status}</p>
             <h2 className="fu-h2">Want SoCo in your school?</h2>
@@ -321,7 +376,7 @@ export default function SocoPage() {
               <b>{soco.contact.name}</b>
               <a className="fu-btn fu-btn--call" href={`tel:${soco.contact.tel}`}><PhoneMark />{soco.contact.phone}</a>
             </div>
-            <p className="fu-with">SoCo is made in collaboration with <b>{soco.partner}</b></p>
+            <p className="fu-with">SoCo is a product from <b>{soco.partner}</b></p>
           </div>
         </div>
       </Sect>
