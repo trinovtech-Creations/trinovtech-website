@@ -67,7 +67,7 @@ const STATIC_SEO = {
   '/soco': {
     title: 'SoCo - Solid Coding, a Coding and Robotics Kit | Trinovtech',
     description:
-      'SoCo is a coding and robotics kit where every line of code is a block children hold. For ages 10 and up, in teams of 2 to 4, in any language, without a computer or internet. Coming soon to market, in collaboration with Outside Frog Pvt Ltd.',
+      'SoCo is a coding and robotics kit where every line of code is a block children hold. For ages 10 and up, in teams of 2 to 4, without a computer or internet. Coming soon to market, in collaboration with Outside Frog Pvt Ltd.',
     keywords: 'SoCo, Solid Coding, coding kit, robotics kit, physical code blocks, coding for kids, STEM, Trinovtech, Outside Frog',
   },
   '/privacy-policy': {

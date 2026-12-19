@@ -2,32 +2,16 @@
    colours of the partner's SoCo film: warm paper, blue blocks, teal signs,
    a red light. The blocks, the controller and the light are drawn here. */
 
-.so {
-  --fu-bg: #f3efe7; --fu-bg2: #e8e2d6; --fu-card: #fffdf9;
-  --fu-ink: #1d2433; --fu-soft: #5b6273;
-  --fu-coral: #d4583b; --fu-sky: #3d6fe6; --fu-sun: #f2b53a; --fu-mint: #2aa595; --fu-grape: #7b61e8;
-  --fu-night: #17202f;
-  --fu-round: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --so-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --so-block: #ffffff; --so-chip: #f1ede4; --so-line: #d9d2c4;
-}
-[data-theme="dark"] .so {
-  --fu-bg: #121824; --fu-bg2: #1a2232; --fu-card: #1f2839;
-  --fu-ink: #f2f4f8; --fu-soft: #aab3c5;
-  --fu-coral: #ec7354; --fu-sky: #6b95ff; --fu-mint: #3fc3b1;
-  --fu-night: #0b111c;
-}
-.so .fu-h1, .so .fu-h2 { letter-spacing: -0.025em; font-weight: 800; }
-.so .fu-mark::before { background: color-mix(in srgb, var(--fu-sky) 30%, transparent); }
-.so .fu-class .fu-mark::before { background: color-mix(in srgb, var(--fu-mint) 60%, transparent); }
+/* the same colours and letters as the fufu page; only the code is set in a monospace */
+.so { --so-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; --so-block: #ffffff; --so-chip: #f1ede4; --so-line: #d9d2c4; }
 
 /* the name */
-.so-logo { display: flex; align-items: center; gap: 0.32em; margin: 0 0 0.35em; font: 800 clamp(3.6rem, 8vw, 6.6rem)/0.9 var(--fu-round); letter-spacing: -0.04em; color: var(--fu-ink); }
+.so-logo { display: flex; align-items: center; gap: 0.32em; margin: 0 0 0.35em; font: 700 clamp(3.6rem, 8vw, 6.6rem)/0.9 var(--fu-round); letter-spacing: -0.04em; color: var(--fu-ink); }
 .so-logo b:last-of-type { color: var(--fu-sky); }
 .so-logo small { display: block; margin-top: 0.22em; font: 600 max(0.2em, 15px)/1 var(--fu-round); letter-spacing: 0.04em; color: var(--fu-soft); }
 .so-logo__mark {
   position: relative; flex: none; display: grid; place-items: center; width: 1.05em; height: 1.05em; border-radius: 0.22em; border: 0.05em solid var(--fu-ink);
-  background: var(--fu-card); box-shadow: 0.06em 0.06em 0 var(--fu-ink); font: 700 0.42em/1 var(--so-mono); rotate: -6deg; animation: so-bump 5s ease-in-out infinite;
+  background: var(--fu-card); box-shadow: 0.06em 0.06em 0 var(--fu-ink); font: 700 0.36em/1 var(--so-mono); white-space: nowrap; letter-spacing: -0.08em; rotate: -6deg; animation: so-bump 5s ease-in-out infinite;
 }
 @keyframes so-bump { 0%, 82%, 100% { transform: none; } 88% { transform: translateY(-0.08em) rotate(4deg); } 94% { transform: translateY(0.02em) rotate(-2deg); } }
 
@@ -147,7 +131,6 @@
 .so .fu-feature h3 { margin-top: 18px; }
 
 /* ---------- whom to ask ---------- */
-.so .fu-askcard { background: linear-gradient(135deg, #f2c25a, #e0754f); }
 .so-askblocks { display: grid; justify-items: center; gap: 8px; margin-bottom: 26px; font-size: clamp(12px, 1.3vw, 16px); }
 .so-askblocks .so-block:last-child { margin-left: 3.2em; }
 

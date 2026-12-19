@@ -35,7 +35,7 @@ export const socoProduct = {
   status: 'Coming soon to market',
   page: '/soco',
   partner: 'Outside Frog Pvt Ltd',
-  text: 'A coding and robotics kit where every line of code is a block children hold. For ages 10 and up, in any language, without a computer.',
+  text: 'A coding and robotics kit where every line of code is a block children hold. For ages 10 and up, without a computer.',
   contact: comingProduct.contact,
 }
 

@@ -10,11 +10,11 @@ export const videos = [
   {
     id: 'concept', title: 'SoCo, Solid Coding', length: '4:57',
     src: '/media/soco/concept.mp4', poster: '/media/soco/concept.jpg',
-    text: 'Why SoCo exists, how one line of code becomes one block, and how children write their first program in their own language.',
+    text: 'Why SoCo exists, how one line of code becomes one block, and how children write their first program and watch it run.',
     chapters: [
       [0, 'More of this in every classroom'], [37, 'What coding really is'], [66, 'Where does code go?'],
       [93, 'One line, one block'], [102, 'The first blinking light'], [131, 'Faster, slower'],
-      [169, 'Coding in any language'], [235, 'Why SoCo'],
+      [169, 'Logic before language'], [235, 'Why SoCo'],
     ],
   },
 ]
@@ -43,15 +43,8 @@ export const subjects = [
   { id: 'think', name: 'Ways of thinking', text: 'Reasoning, solving problems, a little creativity and a lot of trying things out.' },
 ]
 
-// The languages of the IF block in the film. The logic stays the same.
-export const tongues = [
-  { id: 'en', name: 'English', word: 'IF' },
-  { id: 'kn', name: 'ಕನ್ನಡ', label: 'Kannada', word: 'ಒಂದು ವೇಳೆ' },
-  { id: 'sa', name: 'संस्कृतम्', label: 'Sanskrit', word: 'यदि' },
-]
-
 export const parts = [
-  { id: 'blocks', name: 'Code blocks', text: 'One block for each line of code. They connect into a program, and their labels can be in the children’s language.' },
+  { id: 'blocks', name: 'Code blocks', text: 'One block for each line of code. They connect into a program that children can read line by line.' },
   { id: 'controller', name: 'Controller', text: 'Reads the blocks and runs the program. Its screen shows what is happening, like P3 = 1.' },
   { id: 'build', name: 'Things to control', text: 'What the program switches and moves: a light to begin with, then electronics and robotics projects.' },
   { id: 'book', name: 'Project book', text: 'Guided projects, step by step. The whole course is in the kit and the book.' },
@@ -60,7 +53,7 @@ export const parts = [
 export const features = [
   { id: 'team', name: 'Teams of 2 to 4', text: 'Children build, code, test and improve a project together, and learn from each other.' },
   { id: 'offline', name: 'No computer, no internet', text: 'No computer lab and no connection needed. The program lives in the blocks.' },
-  { id: 'language', name: 'Any language', text: 'Children code in a language they already understand. The logic does not change.' },
+  { id: 'hands', name: 'Hands first, not screens', text: 'Children learn by building, trying and changing things, not by watching a screen.' },
   { id: 'feedback', name: 'It works, or it doesn’t', text: 'Children see at once whether their program works, then find out why and fix it.' },
   { id: 'teacher', name: 'No specialist needed', text: 'Made so a regular teacher can guide coding and robotics lessons.' },
   { id: 'packs', name: 'New projects every year', text: 'New project packs keep the same kit useful year after year.' },
@@ -79,7 +72,7 @@ export const glance = [
   ['The kit', 'Code blocks, a controller, things to control and a book of guided projects'],
   ['Code', 'Physical blocks, one line of code each, connected into a program'],
   ['Team', 'Two to four children on one kit'],
-  ['Languages', 'Any language the children understand. The film shows English, Kannada and Sanskrit'],
+  ['Language', 'English'],
   ['Computer', 'Not needed'],
   ['Internet', 'Not needed'],
   ['Teacher', 'No specialist needed'],
@@ -91,7 +84,7 @@ export const faq = [
   { q: 'What is SoCo?', a: 'SoCo stands for Solid Coding: a coding and robotics kit where every line of code is a physical block. Children connect blocks into a program, a controller runs it, and lights and machines do what they told them to.' },
   { q: 'Who is it for?', a: 'Children aged 10 and up, working in teams of two to four, in schools and learning centres.' },
   { q: 'Does it need a computer or the internet?', a: 'No. The program is made of blocks and runs on the controller. No computer lab and no connection are needed.' },
-  { q: 'Do children need to know English to code?', a: 'No. The words on the blocks can be in a language the children understand. IF in English is ಒಂದು ವೇಳೆ in Kannada and यदि in Sanskrit: different words, the same logic.' },
+  { q: 'Which language are the blocks in?', a: 'English. The words on the blocks are short and simple, like START, WHILE, SET, WAIT and IF.' },
   { q: 'What do children learn?', a: 'The logic of coding (steps, loops, conditions), mathematics through numbers that do something, and electronics and robotics, along with reasoning and problem solving.' },
   { q: 'What is the first project?', a: 'A blinking light. Children connect a few blocks, turn the controller on and watch the light go on and off. Then they change the numbers and make it blink faster or slower.' },
   { q: 'Does the teacher need to be a coder?', a: 'No. Projects come step by step in the book, so a regular teacher can guide the lessons.' },
