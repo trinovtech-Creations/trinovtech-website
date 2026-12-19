@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import Landmark from '../components/Landmark.jsx'
 import { setServiceArea, useServiceArea } from '../components/serviceArea.js'
-import { VB_W, VB_H, ROAD, LINE, DOTS, PINS } from '../components/serviceRoad.js'
-import { ourProducts } from '../data/ourProducts.js'
+import { ROADS, PINS } from '../components/serviceRoad.js'
+import { ourProducts, comingProduct } from '../data/ourProducts.js'
 import { services, serviceCategories } from '../data/services.js'
 import { solutions } from '../data/solutions.js'
 import { caseStudies } from '../data/caseStudies.js'
@@ -66,13 +66,13 @@ function TabTimer({ on, paused }) {
 // or Esc, clears that.
 const pct = (v, total) => `${(v / total) * 100}%`
 
-// Road samples in px.
-function sampleRoad(path, w, h, n) {
+// Road samples in px (`vb`: the size of the road's drawing).
+function sampleRoad(path, w, h, n, vb) {
   const total = path.getTotalLength()
   const pts = []
   for (let i = 0; i <= n; i++) {
     const p = path.getPointAtLength((total * i) / n)
-    pts.push({ x: (p.x * w) / VB_W, y: (p.y * h) / VB_H })
+    pts.push({ x: (p.x * w) / vb.W, y: (p.y * h) / vb.H })
   }
   return pts
 }
@@ -107,10 +107,10 @@ const ROAD_COST = 140 // how much emptier (px to the nearest ball) a spot on the
 // heading, the landmarks, the labels, the logo and each other, and off the
 // road where there is room, and mark each area's region of the map. Returns
 // each location's top-left corner and the regions, in px inside `root`.
-function placeSpots(root, path, pins, groups, sizes) {
+function placeSpots(root, path, pins, groups, sizes, vb) {
   const W = root.clientWidth, H = root.clientHeight
   const tube = parseFloat(getComputedStyle(root.querySelector('.rd-road--base')).strokeWidth) || 40
-  const road = sampleRoad(path, W, H, 560)
+  const road = sampleRoad(path, W, H, 560, vb)
   // The slide fills the screen when it is in view. Everything is measured
   // from layout offsets inside it, not from the screen, so neither a scroll in
   // progress nor the slide's zoom-in as it becomes active shifts the result.
@@ -139,7 +139,7 @@ function placeSpots(root, path, pins, groups, sizes) {
   // the landmarks (building and label) and the end labels
   root.querySelectorAll('.rd-pin__btn, .rd-pin__label, .rd-end').forEach((el) => keep.push(pad(boxIn(el, root), 8)))
   // the dots of the road's two i's
-  DOTS.forEach(([x, y]) => { const cx = (x * W) / VB_W, cy = (y * H) / VB_H; keep.push([cx - tube / 2 - 4, cy - tube / 2 - 4, cx + tube / 2 + 4, cy + tube / 2 + 4]) })
+  vb.dots.forEach(([x, y]) => { const cx = (x * W) / vb.W, cy = (y * H) / vb.H; keep.push([cx - tube / 2 - 4, cy - tube / 2 - 4, cx + tube / 2 + 4, cy + tube / 2 + 4]) })
   // the section label above the map; the logo, the back-to-top arrow and the
   // call buttons, which are fixed to the screen
   const label = root.parentElement?.querySelector('.pro-label')
@@ -299,7 +299,12 @@ export function serviceSigns() {
 }
 
 export function ServicesSlide() {
-  const pins = PINS.filter((p) => serviceCategories.includes(p.c))
+  // The writing is on one line on a wide map and on two lines on a tall one (phones, tablets held upright);
+  // on a small map the locations are small and carry no names. Both follow the map's own size (see below).
+  const [kind, setKind] = useState(() => (typeof window !== 'undefined' && window.innerWidth <= 1100 && window.innerWidth < window.innerHeight * 0.9 ? 'stack' : 'line'))
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.innerWidth < 800)
+  const vb = ROADS[kind]
+  const pins = vb.pins.filter((p) => serviceCategories.includes(p.c))
   const lists = Object.fromEntries(pins.map((p) => [p.k, services.filter((s) => s.category === p.c)]))
   const sel = useServiceArea() // area whose locations are picked out
   const rootRef = useRef(null)
@@ -325,17 +330,20 @@ export function ServicesSlide() {
     const run = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        if (!root.clientWidth || getComputedStyle(path.ownerSVGElement).display === 'none') return // small screens: no map
+        if (!root.clientWidth || getComputedStyle(path.ownerSVGElement).display === 'none') return // no map here (small screens without the page road)
+        // which map this size of screen gets; if that is not the one drawn, draw it first (this runs again then)
+        const tall = root.clientWidth < root.clientHeight, small = root.clientWidth < 760 || root.clientHeight < 440
+        if (tall !== (kind === 'stack') || small !== compact) { setKind(tall ? 'stack' : 'line'); setCompact(small); return }
         // The road is laid by sliding a dash along it. Its strokes are sized on
         // screen, so the dash must be as long as the road is on screen: without
         // this the road stops short of Launch on screens wider than the drawing.
-        const drawn = sampleRoad(path, root.offsetWidth, root.offsetHeight, 400)
+        const drawn = sampleRoad(path, root.offsetWidth, root.offsetHeight, 400, vb)
         let onScreen = 0
         for (let i = 1; i < drawn.length; i++) onScreen += Math.hypot(drawn[i].x - drawn[i - 1].x, drawn[i].y - drawn[i - 1].y)
         root.style.setProperty('--pave', ((onScreen / path.getTotalLength()) * 1.02).toFixed(3))
         const sizes = {}
         root.querySelectorAll('.rd-loc').forEach((el) => { sizes[el.dataset.slug] = el.offsetWidth })
-        const out = placeSpots(root, path, pins, pins.map((p) => lists[p.k]), sizes)
+        const out = placeSpots(root, path, pins, pins.map((p) => lists[p.k]), sizes, vb)
         setLayout({ spots: Object.fromEntries(out.spots.map((m) => [m.slug, m])), zones: out.zones })
       })
     }
@@ -344,12 +352,12 @@ export function ServicesSlide() {
     ro.observe(root)
     document.fonts?.ready.then(run)
     return () => { ro.disconnect(); cancelAnimationFrame(frame) }
-  }, []) // the pins and services never change
+  }, [kind, compact]) // the pins and services never change
 
   return (
     <>
       <Label n={2}>Services</Label>
-      <div className="rd" ref={rootRef} data-open={sel || undefined}>
+      <div className={`rd rd--${kind}${compact ? ' rd--compact' : ''}`} ref={rootRef} data-open={sel || undefined} data-vb={`${vb.W} ${vb.H}`} data-unit={vb.unit.join(' ')}>
         <h2 className="sr-only">Idea to launch.</h2>
         {/* the areas' regions of the map, under the road */}
         {zones && (
@@ -376,20 +384,21 @@ export function ServicesSlide() {
           </svg>
         )}
         {/* the road's glow while the map lies flat as a hologram (the page road) */}
-        <svg className="rd-map rd-map--neon" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" aria-hidden="true">
-          <path className="rd-road rd-neon--wide" d={ROAD} />
-          <path className="rd-road rd-neon--near" d={ROAD} />
+        <svg className="rd-map rd-map--neon" viewBox={`0 0 ${vb.W} ${vb.H}`} preserveAspectRatio="none" aria-hidden="true">
+          <path className="rd-road rd-neon--wide" d={vb.road} />
+          <path className="rd-road rd-neon--near" d={vb.road} />
         </svg>
-        <svg className="rd-map" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" aria-hidden="true">
-          <path className="rd-track" d={ROAD} ref={roadRef} />
-          <path className="rd-road rd-road--shadow2" d={ROAD} pathLength="1" transform="translate(3 10)" />
-          <path className="rd-road rd-road--shadow" d={ROAD} pathLength="1" transform="translate(1.5 5)" />
-          <path className="rd-road rd-road--base" d={ROAD} pathLength="1" />
-          <path className="rd-road rd-road--edge" d={ROAD} pathLength="1" />
-          <path className="rd-road rd-road--top" d={ROAD} pathLength="1" />
-          <path className="rd-road rd-road--line" d={LINE} />
+        <svg className="rd-map" viewBox={`0 0 ${vb.W} ${vb.H}`} preserveAspectRatio="none" aria-hidden="true">
+          <path className="rd-track" d={vb.road} ref={roadRef} />
+          <path className="rd-track rd-lead" d={vb.lead} />
+          <path className="rd-road rd-road--shadow2" d={vb.road} pathLength="1" transform="translate(3 10)" />
+          <path className="rd-road rd-road--shadow" d={vb.road} pathLength="1" transform="translate(1.5 5)" />
+          <path className="rd-road rd-road--base" d={vb.road} pathLength="1" />
+          <path className="rd-road rd-road--edge" d={vb.road} pathLength="1" />
+          <path className="rd-road rd-road--top" d={vb.road} pathLength="1" />
+          <path className="rd-road rd-road--line" d={vb.line} />
           {/* the dots of the two i's: a short stub of road each, drawn as a round dot */}
-          {DOTS.map(([x, y, when]) => (
+          {vb.dots.map(([x, y, when]) => (
             <g key={x} className="rd-dot" style={{ '--when': when }}>
               <path className="rd-road rd-road--base" d={`M ${x} ${y} l 0.01 0`} />
               <path className="rd-road rd-road--edge" d={`M ${x} ${y} l 0.01 0`} />
@@ -398,15 +407,15 @@ export function ServicesSlide() {
           ))}
         </svg>
         {/* lights running along the road: their own layer, so the road is not repainted as they move */}
-        <svg className="rd-map rd-map--cars" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none" aria-hidden="true">
+        <svg className="rd-map rd-map--cars" viewBox={`0 0 ${vb.W} ${vb.H}`} preserveAspectRatio="none" aria-hidden="true">
           {[0, 1, 2].map((k) => (
             <circle key={k} className="rd-car" r="7">
-              <animateMotion dur="42s" begin={`${-k * 14}s`} repeatCount="indefinite" path={ROAD} />
+              <animateMotion dur="42s" begin={`${-k * 14}s`} repeatCount="indefinite" path={vb.road} />
             </circle>
           ))}
         </svg>
-        <span className="rd-end rd-end--start" aria-hidden="true">Your idea</span>
-        <span className="rd-end rd-end--finish" aria-hidden="true">Launch</span>
+        <span className="rd-end rd-end--start" aria-hidden="true" style={kind === 'stack' ? { top: `calc(${pct(vb.ends.start[1], vb.H)} + 12px)` } : undefined}>Your idea</span>
+        <span className="rd-end rd-end--finish" aria-hidden="true" style={kind === 'stack' ? { top: `calc(${pct(vb.ends.finish[1], vb.H)} + 12px)`, right: 0 } : undefined}>Launch</span>
 
         {/* the services: locations on the map, each a link */}
         <div className="rd-locs">
@@ -446,7 +455,7 @@ export function ServicesSlide() {
             <li
               key={p.k}
               className={`rd-pin rd-pin--${p.side} rd--${p.k}${sel === p.k ? ' is-sel' : ''} ov-a ov-a--pop`}
-              style={{ ...d(3 + i * 0.5), left: pct(p.x, VB_W), top: pct(p.y, VB_H) }}
+              style={{ ...d(3 + i * 0.5), left: pct(p.x, vb.W), top: pct(p.y, vb.H) }}
             >
               <button type="button" className="rd-pin__btn" onClick={() => setServiceArea(sel === p.k ? null : p.k)} aria-pressed={sel === p.k}>
                 <span className="rd-pin__art"><Landmark kind={p.k} /></span>
@@ -542,23 +551,49 @@ export function WorkSlide({ active }) {
 
 /* ---------- 05 Products: statement + 2x2 hairline grid ---------- */
 export function ProductsSlide() {
+  const c = comingProduct
   return (
     <div className="pro-split pro-split--prod">
       <div className="pro-split__side">
         <Label n={5}>Products</Label>
         <Title>Products we build and run ourselves.</Title>
         <p className="pro-lead ov-a ov-a--up" style={d(2)}>
-          Our own apps, built with the same care as client work.
+          Our own apps, and products we build with partners.
         </p>
       </div>
-      <div className="pro-grid pro-grid--2 pro-split__main">
-        {ourProducts.map((p, i) => (
-          <div key={p.name} className="pro-cell pro-cell--product ov-a ov-a--fade" style={d(3 + i)}>
-            <span className="pro-app"><Icon name={p.icon} mono size={30} /></span>
-            <strong className="pro-cell__title">{p.name}</strong>
-            {p.text && <span className="pro-cell__text">{p.text}</span>}
+      <div className="pro-split__main">
+        <div className="pro-soon ov-a ov-a--fade" style={d(3)}>
+          <div className="pro-soon__head">
+            <span className="pro-app"><Icon name={c.icon} mono size={30} /></span>
+            <div className="pro-soon__id">
+              <strong className="pro-soon__name">{c.name}</strong>
+              <span className="pro-soon__with">In collaboration with {c.partner}</span>
+            </div>
+            <span className="pro-soon__tag">{c.status}</span>
           </div>
-        ))}
+          <p className="pro-soon__text">{c.text}</p>
+          <ul className="pro-parts" aria-label={`The parts of ${c.name}`}>
+            {c.parts.map((part) => (
+              <li key={part.name}><Icon name={part.icon} size={22} />{part.name}</li>
+            ))}
+          </ul>
+          <p className="pro-soon__ask">
+            <span>For enquiries:</span>
+            <strong>{c.contact.name}</strong>
+            <a href={`tel:${c.contact.tel}`}><Icon name="phone" mono size={16} />{c.contact.phone}</a>
+          </p>
+        </div>
+        <div className="pro-grid pro-grid--2">
+          {ourProducts.map((p, i) => (
+            <div key={p.name} className="pro-cell pro-cell--product ov-a ov-a--fade" style={d(4 + i)}>
+              <span className="pro-app"><Icon name={p.icon} mono size={26} /></span>
+              <span className="pro-cell__body">
+                <strong className="pro-cell__title">{p.name}</strong>
+                {p.text && <span className="pro-cell__text">{p.text}</span>}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

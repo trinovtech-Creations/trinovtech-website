@@ -20,13 +20,17 @@ import { ServicesSlide, serviceSigns, SolutionsSlide, WorkSlide, ProductsSlide, 
 // slide becomes active.
 //
 // The Services map has the "page road" theme (RoadSlide.jsx): moving on from
-// it, the map drops flat on the road, its contents stand up as holograms left
-// and right of the road, and each roll walks on past them to the next slide.
+// it, the map drops flat, the view zooms in to the start of its road, and each
+// roll, key press or swipe drives on along the road to the next stop, where
+// two services stand beside it as holograms; after the last stop comes the
+// next slide.
 
-// Where the page road runs: screens large enough to show the map whole, with a
-// mouse, and not for people who ask for reduced motion. Everyone else gets the
-// Services slide as a plain slide.
-const ROAD = '(min-width: 1101px) and (min-height: 700px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+// Where the page road runs: every screen that can show the map whole (wide
+// screens from 700 px high, tablets and phones from 560 px high), but not for
+// people who ask for reduced motion. Everyone else gets the Services slide as
+// a plain slide.
+const CALM = '(prefers-reduced-motion: no-preference)'
+const ROAD = `${CALM} and (min-width: 1101px) and (min-height: 700px), ${CALM} and (min-width: 340px) and (max-width: 1100px) and (min-height: 560px)`
 const roadMedia = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(ROAD) : null
 const watchRoad = (fn) => { roadMedia?.addEventListener('change', fn); return () => roadMedia?.removeEventListener('change', fn) }
 const DRIVE_MS = 2200 // a move over the whole road block down to the next slide (a shorter way takes less)
@@ -152,6 +156,14 @@ export default function OverviewSlides() {
       const whole = block.offsetHeight // from the upright map to the next slide
       const down = i > r
       if (down && el.scrollTop - block.offsetTop < 8) el.scrollTo({ top: block.offsetTop + 8, behavior: 'instant' }) // the map starts to fall at once
+      if (from === r + 1 && !down && block.dataset.stops) {
+        // back from the next slide: to the end of the drive, where we left it (from there, each step goes back a stop)
+        const end = Number(block.dataset.stops.split(',').pop())
+        const way = Math.abs(block.offsetTop + end - el.scrollTop)
+        const ms = Math.max(1100, BACK_MS * Math.sqrt(Math.min(1, way / whole)))
+        glideTo(block, end, ms, 0.5)
+        return ms
+      }
       const dist = Math.abs(target.offsetTop - el.scrollTop)
       if (dist < 1) return 0
       // on from the road to the next slide never in a hurry: the hologram melts into the page and the slide opens on the way
@@ -167,22 +179,29 @@ export default function OverviewSlides() {
   }, [last, glideTo, stopGlide])
   goRef.current = go
 
-  // One step on (dir 1) or back (dir -1), for the wheel and the keys. On the
-  // road slide a step is the next stop of the walk along the road (the first
-  // one also drops the slide flat); past its last stop, and everywhere else, a
-  // step is the next slide. Returns how long a slow move takes (ms), else 0.
+  // One step on (dir 1) or back (dir -1), for the wheel, the keys and a swipe.
+  // On the road slide a step is the next stop of the drive along the road (the
+  // first one drops the slide flat and zooms in to the start of the road);
+  // past its last stop, and everywhere else, a step is the next slide. A step
+  // asked for while one is still on the way goes on from where that one would
+  // have ended. Returns how long a slow move takes (ms), else 0.
   const move = useCallback((dir) => {
     const i = indexRef.current
     const el = scroller.current, slide = slideEls.current[i]
     if (!slide || !('road' in slide.dataset)) return go(i + dir)
-    const y = el.scrollTop - slide.offsetTop
+    const g = glide.current
+    const onTheWay = !!g.raf && g.to === slide
+    const here = el.scrollTop - slide.offsetTop
+    const y = onTheWay ? g.off : here
     const stops = [0, ...(slide.dataset.stops ? slide.dataset.stops.split(',').map(Number) : [])]
     const to = dir > 0 ? stops.find((p) => p > y + 8) : [...stops].reverse().find((p) => p < y - 8)
     if (to == null) return go(i + dir)
-    if (dir > 0 && y < 8) el.scrollTo({ top: slide.offsetTop + 8, behavior: 'instant' }) // the slide starts to fall at once
+    if (dir > 0 && here < 8) el.scrollTo({ top: slide.offsetTop + 8, behavior: 'instant' }) // the slide starts to fall at once
     const dist = Math.abs(to - (el.scrollTop - slide.offsetTop))
-    const ms = Math.min(2400, Math.max(1100, 800 + (620 * dist) / el.clientHeight))
-    glideTo(slide, to, ms, 0.5)
+    // the slide says how long a move from one stop to the next takes (data-hop); a longer or shorter way takes more or less
+    const hop = Number(slide.dataset.hop) || 0, gap = stops.length > 2 ? stops[2] - stops[1] : el.clientHeight
+    const ms = hop ? Math.max(900, hop * Math.sqrt(Math.min(2.5, dist / gap))) : Math.min(2400, Math.max(1100, 800 + (620 * dist) / el.clientHeight))
+    glideTo(slide, to, ms, onTheWay ? 0.2 : 0.5)
     return ms
   }, [go, glideTo])
 
@@ -235,12 +254,54 @@ export default function OverviewSlides() {
       // us straight on over it: the drive waits for a new roll.
       if (road && now < tailUntil) return
       const ms = move(e.deltaY > 0 ? 1 : -1)
-      lockedUntil = now + Math.max(900, ms + 150)
+      // on the drive a new roll may ask for the next stop while this move is still on the way; a move to another slide is waited for
+      const driving = road && !!glide.current.raf && glide.current.to === slide
+      lockedUntil = now + (driving ? 600 : Math.max(900, ms + 150))
       tailUntil = now + 1700
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
   }, [move])
+
+  // Touch: on the road slide a swipe is a step, like a roll of the wheel (its
+  // stage does not scroll with the finger: touch-action in the CSS). Up is on,
+  // down is back. Everywhere else the page scrolls with the finger as usual.
+  useEffect(() => {
+    const el = scroller.current
+    let touch = null // the touch that may become a step
+    let lockedUntil = 0
+    const onStart = (e) => {
+      const stage = e.touches.length === 1 && e.target instanceof Element ? e.target.closest('.ov-road__stage') : null
+      touch = stage ? { x: e.touches[0].clientX, y: e.touches[0].clientY, block: stage.parentElement, done: false } : null
+    }
+    const onMove = (e) => {
+      if (!touch || touch.done || e.touches.length !== 1) return
+      const dx = e.touches[0].clientX - touch.x, dy = e.touches[0].clientY - touch.y
+      if (Math.abs(dy) < 24 || Math.abs(dy) < Math.abs(dx) * 1.2) return
+      touch.done = true
+      const now = performance.now()
+      if (now < lockedUntil) return
+      const dir = dy < 0 ? 1 : -1
+      const r = slideEls.current.indexOf(touch.block)
+      const top = el.scrollTop - touch.block.offsetTop
+      let ms = 0
+      if (top < -4) ms = go(dir > 0 ? r : r - 1) // the map is not in place yet: bring it in, or go back
+      else if (top > touch.block.offsetHeight - el.clientHeight + 4) ms = go(dir > 0 ? r + 1 : r) // it is on its way out
+      else { indexRef.current = r; ms = move(dir) }
+      lockedUntil = now + (glide.current.raf && glide.current.to === touch.block ? 450 : Math.max(700, ms + 150))
+    }
+    const onEnd = () => { touch = null }
+    el.addEventListener('touchstart', onStart, { passive: true })
+    el.addEventListener('touchmove', onMove, { passive: true })
+    el.addEventListener('touchend', onEnd, { passive: true })
+    el.addEventListener('touchcancel', onEnd, { passive: true })
+    return () => {
+      el.removeEventListener('touchstart', onStart)
+      el.removeEventListener('touchmove', onMove)
+      el.removeEventListener('touchend', onEnd)
+      el.removeEventListener('touchcancel', onEnd)
+    }
+  }, [go, move])
 
   useEffect(() => {
     const onKey = (e) => {
@@ -266,6 +327,8 @@ export default function OverviewSlides() {
           key={`${s.key}-road`}
           active={i === index || i + 1 === index /* still drawn while we are one slide on: coming back, we reverse over the finished map */}
           signs={s.signs}
+          onMap={() => { stopGlide(); slideEls.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}
+          onSkip={() => go(i + 1)}
           bg={s.bg}
           slot={(el) => { slideEls.current[i] = el }}
           id={s.id}

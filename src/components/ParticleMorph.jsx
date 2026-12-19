@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Icon from './Icon.jsx'
 
-// Canvas of glowing dots that gather into a large tech symbol, hold it, then
-// spin in a whirlpool and re-form as the next symbol. Pauses when off screen
-// or in a hidden tab.
+// Canvas of tiny tech symbols (a chip, a cloud, code brackets and so on) that
+// gather into one large tech symbol, hold it, then spin in a whirlpool and
+// re-form as the next one. Pauses when off screen or in a hidden tab.
 
 // 'logo' is the company logo (public/logo.png); the rest are icon names.
 const SHAPES = ['logo', 'chip', 'cloud', 'ai', 'robot', 'iot', 'logo', 'code', 'server', 'rocket', 'shield', 'globe']
@@ -15,8 +15,12 @@ const MORPH = 3600 // ms of spinning between two symbols
 const TURNS = 2 // extra turns of the innermost water
 const ARMS = 4 // spiral arms of the whirlpool
 const SAMPLE = 320 // px the icon is rasterised at for sampling
+// the tiny symbols everything is made of (icon names)
+const SYMBOLS = ['chip', 'code', 'cloud', 'ai', 'bolt', 'gear', 'cube', 'braces', 'network', 'server', 'iot', 'terminal', 'layers', 'circuit', 'robot', 'globe']
+const SYM = 48 // px a tiny symbol is rasterised at (it is drawn smaller)
+const SPACE = 12.5 // px between two tiny symbols in a formed shape (10.5 on a phone)
 
-// Rasterise an icon into a mask (1 = stroke), laid out on an even grid later.
+// Rasterise an icon into a mask (1 = stroke); the symbols' places on it are picked later (spread).
 function sampleIcon(name) {
   const svg = renderToStaticMarkup(<Icon name={name} size={SAMPLE} mono />)
     .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
@@ -36,7 +40,7 @@ function sampleIcon(name) {
 }
 
 // Read the logo image into a mask: 0 empty, 1 navy, 2 green (arrow and swirl).
-// Dot positions are laid out on an even grid later, sized to the particle count.
+// The symbols' places on it are picked later (spread), for the size it is shown at.
 function sampleLogo() {
   const img = new Image()
   img.src = LOGO_SRC
@@ -60,43 +64,77 @@ function sampleLogo() {
   })
 }
 
-// Even grid of points over a shape mask, about `want` of them.
-function logoGrid(L, want) {
-  let step = Math.max(1, Math.sqrt(L.count / want))
-  for (;;) {
-    const pts = []
-    for (let y = step / 2; y < L.H; y += step) {
-      for (let x = step / 2; x < L.W; x += step) {
-        const v = L.mask[Math.floor(y) * L.W + Math.floor(x)]
-        if (v) pts.push([x / L.W - 0.5, (y - L.H / 2) / L.W, v === 2 ? 1 : 0])
-      }
+// The tiny symbols, each as an image (black lines: only their shape is used).
+function loadSymbols() {
+  return Promise.all(SYMBOLS.map((name) => {
+    const svg = renderToStaticMarkup(<Icon name={name} size={SYM} mono />)
+      .replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')
+      .replace('stroke-width="1.8"', 'stroke-width="2.3"') // bolder: they are shown very small
+    const img = new Image()
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+    return img.decode().then(() => img)
+  }))
+}
+
+// Points spread over a shape mask: at most `want` of them, and no closer
+// together than `gap` (in the mask's px). The middle of each stroke is taken
+// first, so a thin stroke becomes one unbroken chain of points along it.
+function spread(L, want, gap) {
+  const { W, H, mask } = L
+  if (!L.order) {
+    // how deep inside the shape each of its pixels lies (steps to the edge), by two sweeps
+    const depth = new Uint16Array(W * H)
+    for (let i = 0; i < W * H; i++) if (mask[i]) depth[i] = Math.min(i % W ? depth[i - 1] : 0, i >= W ? depth[i - W] : 0) + 1
+    let deepest = 0
+    for (let i = W * H - 1; i >= 0; i--) {
+      if (!mask[i]) continue
+      depth[i] = Math.min(depth[i], (i % W < W - 1 ? depth[i + 1] : 0) + 1, (i < W * (H - 1) ? depth[i + W] : 0) + 1)
+      if (depth[i] > deepest) deepest = depth[i]
     }
-    if (pts.length <= want || step > 40) {
+    // the shape's pixels, deepest first
+    const rows = Array.from({ length: deepest + 1 }, () => [])
+    for (let i = 0; i < W * H; i++) if (mask[i]) rows[depth[i]].push(i)
+    L.order = rows.reverse().flat()
+  }
+  for (;;) {
+    const cell = gap, cols = Math.ceil(W / cell) + 1
+    const taken = new Map() // by cell of a grid as wide as the gap: the points in it
+    const pts = []
+    for (const i of L.order) {
+      const x = i % W, y = (i - x) / W
+      const cx = Math.floor(x / cell), cy = Math.floor(y / cell)
+      let free = true
+      for (let dy = -1; dy <= 1 && free; dy++) {
+        for (let dx = -1; dx <= 1 && free; dx++) {
+          const list = taken.get((cy + dy) * cols + cx + dx)
+          if (list) for (const q of list) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < gap * gap) { free = false; break }
+        }
+      }
+      if (!free) continue
+      const key = cy * cols + cx
+      if (taken.has(key)) taken.get(key).push([x, y]); else taken.set(key, [[x, y]])
+      pts.push([x / W - 0.5, (y - H / 2) / W, mask[i] === 2 ? 1 : 0])
+    }
+    if (pts.length <= want || gap > 60) {
       for (let i = pts.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pts[i], pts[j]] = [pts[j], pts[i]]
       }
-      return { pts, step }
+      return { pts, step: gap }
     }
-    step *= 1.04
+    gap *= Math.max(1.03, Math.sqrt(pts.length / want))
   }
 }
 
-// Soft (out of focus) and sharp dot sprites in a colour.
-function sprite(color, sharp) {
-  const s = 32
+// All the tiny symbols side by side in one colour (each SYM px wide).
+function atlas(imgs, color) {
   const c = document.createElement('canvas')
-  c.width = c.height = s
+  c.width = SYM * imgs.length; c.height = SYM
   const g = c.getContext('2d')
-  const grad = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2)
-  if (sharp) {
-    grad.addColorStop(0, color); grad.addColorStop(0.28, color)
-    grad.addColorStop(0.36, color + '55'); grad.addColorStop(1, color + '00')
-  } else {
-    grad.addColorStop(0, color + 'cc'); grad.addColorStop(0.4, color + '55'); grad.addColorStop(1, color + '00')
-  }
-  g.fillStyle = grad
-  g.fillRect(0, 0, s, s)
+  imgs.forEach((img, k) => g.drawImage(img, k * SYM, 0, SYM, SYM))
+  g.globalCompositeOperation = 'source-in'
+  g.fillStyle = color
+  g.fillRect(0, 0, c.width, c.height)
   return c
 }
 
@@ -116,7 +154,7 @@ export default function ParticleMorph() {
     const ctx = canvas.getContext('2d')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let w = 0, h = 0, dpr = 1, raf = 0, alive = true, visible = true
-    let shapes = [], parts = [], sprites = null, theme = ''
+    let shapes = [], parts = [], symbols = [], sprites = null, theme = ''
     let shapeIdx = 0, phaseStart = 0, morphing = false
 
     const layout = () => {
@@ -143,7 +181,7 @@ export default function ParticleMorph() {
       return { cx: w / 2, cy: top + size / 2, S }
     }
 
-    // Text areas: dots passing behind them are almost hidden so the words stay clear.
+    // Text areas: symbols passing behind them are almost hidden so the words stay clear.
     let textRects = []
     const measureText = () => {
       const c = canvas.getBoundingClientRect()
@@ -160,16 +198,16 @@ export default function ParticleMorph() {
       theme = t
       const main = cssColor('--navy', '#163a5c')
       const acc = cssColor('--accent', '#1e7d5a')
-      sprites = { soft: sprite(main, false), sharp: sprite(main, true), softA: sprite(acc, false), sharpA: sprite(acc, true) }
+      sprites = { main: atlas(symbols, main), acc: atlas(symbols, acc) }
     }
 
     const setTargets = (idx, fly) => {
       const shape = shapes[idx]
       const { cx, cy, S } = geom(shape)
       const bound = parts.filter((p) => !p.free)
-      const grid = logoGrid(shape, bound.length)
+      const grid = spread(shape, bound.length, ((w < 700 ? SPACE - 2 : SPACE) * shape.W) / S)
       const pts = grid.pts
-      const dot = (grid.step * S) / shape.W // screen spacing between dots
+      const dot = (grid.step * S) / shape.W // screen spacing between symbols
       bound.forEach((p, i) => {
         p.sx = p.x; p.sy = p.y
         p.landed = 0
@@ -186,7 +224,7 @@ export default function ParticleMorph() {
         }
         // landing order: the centre of the symbol forms first, then outwards
         p.lag = Math.min(1, Math.hypot(p.tx - cx, p.ty - cy) / (S * 0.55))
-        p.small = Math.max(0.42, Math.min(1, S / 620)) // smaller dots for smaller symbols
+        p.tumble = (Math.random() - 0.5) * 9 // how far it has turned at the start of the way; it is upright when it lands
         // circular spinner: polar coordinates (px) around the screen centre.
         // Mid-way every dot sits on a full ring (even angles), rings fill the page
         // to the corners; inner rings turn faster, like a cyclone.
@@ -207,7 +245,7 @@ export default function ParticleMorph() {
     const init = () => {
       layout()
       loadSprites()
-      const n = w < 700 ? 1000 : 2400
+      const n = w < 700 ? 300 : 640
       parts = Array.from({ length: n }, (_, i) => ({
         // bound dots start just outside the left and right edges; free ones anywhere
         x: i % 6 === 0 ? Math.random() * w : (i % 2 ? -20 - Math.random() * 80 : w + 20 + Math.random() * 80),
@@ -217,6 +255,8 @@ export default function ParticleMorph() {
         r: 0.9 + Math.random() * 1.3,
         ph: Math.random() * Math.PI * 2,
         acc: Math.random() < 0.16,
+        sym: Math.floor(Math.random() * SYMBOLS.length), // which tiny symbol it is
+        spin: (Math.random() - 0.5) * 0.0012, // a free one turns slowly as it drifts
       }))
       measureText()
       setTargets(0, true)
@@ -289,21 +329,26 @@ export default function ParticleMorph() {
           p.x = x; p.y = y
         }
         const green = p.free ? p.acc : p.green
+        const img = green ? sprites.acc : sprites.main
         if (formed && p.dot && !p.free) {
-          // formed symbol: crisp, steady dots that just touch, with a short flash on landing
+          // formed shape: crisp, upright symbols side by side, with a short flash on landing
           const since = now - (p.landed || 0)
           const flash = p.landed && since < 420 ? 1 - since / 420 : 0
           ctx.globalAlpha = behindText(x, y) ? 0.06 : 0.95
-          const size = Math.max(2.4, p.dot * 2.6) * (1 + flash * 0.9)
-          ctx.drawImage(green || flash > 0.5 ? sprites.sharpA : sprites.sharp, x - size / 2, y - size / 2, size, size)
+          const size = Math.max(8, p.dot * 1.04) * (1 + flash * 0.7)
+          ctx.drawImage(flash > 0.5 ? sprites.acc : img, p.sym * SYM, 0, SYM, SYM, x - size / 2, y - size / 2, size, size)
           continue
         }
+        // on the way (or drifting free): fainter, and turning
         const tw = 0.65 + 0.35 * Math.sin(now * 0.003 + p.ph * 3)
-        const base = p.free ? 0.3 : p.spare ? 0.25 : 0.78
+        const base = p.free ? 0.34 : p.spare ? 0.26 : 0.8
         ctx.globalAlpha = behindText(x, y) ? 0.06 : Math.min(1, base * tw)
-        const img = green ? sprites.softA : sprites.soft
-        const size = p.r * 6 * (p.free ? 1 : p.small || 1)
-        ctx.drawImage(img, x - size / 2, y - size / 2, size, size)
+        const size = p.free ? 7 + p.r * 3.2 : 8.5 + p.r * 2.4
+        const turn = p.free ? p.ph + now * p.spin : p.spare && !morphing ? p.ph : p.tumble * (1 - ease(Math.min(1, e / (0.7 + 0.3 * p.lag))))
+        const c = Math.cos(turn) * dpr, sn = Math.sin(turn) * dpr
+        ctx.setTransform(c, sn, -sn, c, x * dpr, y * dpr)
+        ctx.drawImage(img, p.sym * SYM, 0, SYM, SYM, -size / 2, -size / 2, size, size)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       }
       ctx.globalAlpha = 1
     }
@@ -312,8 +357,9 @@ export default function ParticleMorph() {
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting && !document.hidden })
     const onVis = () => { visible = !document.hidden }
 
-    Promise.all(SHAPES.map((n) => (n === 'logo' ? sampleLogo() : sampleIcon(n)))).then((s) => {
+    Promise.all([loadSymbols(), ...SHAPES.map((n) => (n === 'logo' ? sampleLogo() : sampleIcon(n)))]).then(([sym, ...s]) => {
       if (!alive) return
+      symbols = sym
       shapes = s
       init()
       raf = requestAnimationFrame(frame)
