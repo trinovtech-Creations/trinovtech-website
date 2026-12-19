@@ -22,7 +22,7 @@ import IndustryDetail from './pages/IndustryDetail.jsx'
 import AboutPillarDetail from './pages/AboutPillarDetail.jsx'
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import TermsConditions from './pages/TermsConditions.jsx'
-import OverviewSlides from './pages/OverviewSlides.jsx'
+import HomePage from './pages/HomePage.jsx'
 import FufuPage from './pages/FufuPage.jsx'
 import SocoPage from './pages/SocoPage.jsx'
 import { IconDefs } from './components/Icon.jsx'
@@ -48,9 +48,8 @@ export default function App() {
   const { pathname } = useLocation()
   const [loading, setLoading] = useState(true)
   // No menu bar on any page; the footer carries the site links. The home page is
-  // the whole site on full-screen slides with the footer after the last slide.
-  // /services, /solutions, /work, /products and /about redirect to their slide.
-  const slidesHome = pathname === '/'
+  // the whole site on one long page (HomePage.jsx), in the look of the product pages.
+  // /services, /solutions, /work, /products and /about redirect to their part of it.
   // App-level page-transition overlay: a transparent pixel zoom that plays
   // over the destination page (so the next screen shows through it).
   const [warp, setWarp] = useState(false)
@@ -74,14 +73,14 @@ export default function App() {
       <IconDefs />
       <SEO />
       <PageLoader show={loading} />
-      {!slidesHome && <ScrollProgress />}
+      <ScrollProgress />
       <ScrollManager />
       <SystemTheme />
       {/* the only header element: the logo, pinned top left */}
       <div className="top-logo"><Logo /></div>
       <main>
         <Routes>
-          <Route path="/" element={<OverviewSlides />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/services" element={<Navigate to="/#services" replace />} />
           <Route path="/solutions" element={<Navigate to="/#solutions" replace />} />
           <Route path="/work" element={<Navigate to="/#work" replace />} />
@@ -107,7 +106,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!slidesHome && <Footer />}
+      <Footer />
       <FloatingActions />
     </div>
     </WarpContext.Provider>
