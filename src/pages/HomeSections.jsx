@@ -5,7 +5,7 @@ import Landmark from '../components/Landmark.jsx'
 import { setServiceArea, useServiceArea } from '../components/serviceArea.js'
 import { ROADS, PINS } from '../components/serviceRoad.js'
 import { pathLength, pathPoints } from '../components/pathPoints.js'
-import { ourProducts, comingProduct } from '../data/ourProducts.js'
+import { ourProducts, partnerProducts } from '../data/ourProducts.js'
 import { services, serviceCategories } from '../data/services.js'
 import { solutions } from '../data/solutions.js'
 import { caseStudies } from '../data/caseStudies.js'
@@ -546,7 +546,7 @@ export function WorkSlide({ active }) {
 
 /* ---------- 05 Products: statement + 2x2 hairline grid ---------- */
 export function ProductsSlide() {
-  const c = comingProduct
+  const c = partnerProducts[0] // partner, status and contact are the same for both
   return (
     <div className="pro-split pro-split--prod">
       <div className="pro-split__side">
@@ -559,25 +559,26 @@ export function ProductsSlide() {
       <div className="pro-split__main">
         <div className="pro-soon ov-a ov-a--fade" style={d(3)}>
           <div className="pro-soon__head">
-            <span className="pro-app"><Icon name={c.icon} mono size={30} /></span>
-            <div className="pro-soon__id">
-              <strong className="pro-soon__name">{c.name}</strong>
-              <span className="pro-soon__with">In collaboration with {c.partner}</span>
-            </div>
+            <span className="pro-soon__with">With our partner <b>{c.partner}</b></span>
             <span className="pro-soon__tag">{c.status}</span>
           </div>
-          <p className="pro-soon__text">{c.text}</p>
-          <ul className="pro-parts" aria-label={`The parts of ${c.name}`}>
-            {c.parts.map((part) => (
-              <li key={part.name}><Icon name={part.icon} size={22} />{part.name}</li>
+          <div className="pro-duo">
+            {partnerProducts.map((p) => (
+              <Link key={p.name} to={p.page} className="pro-duo__item">
+                <span className="pro-app"><Icon name={p.icon} mono size={26} /></span>
+                <span className="pro-duo__body">
+                  <strong className="pro-soon__name">{p.name}{p.full && <small>{p.full}</small>}</strong>
+                  <span className="pro-duo__text">{p.short}</span>
+                  <span className="pro-link pro-duo__more">Meet {p.name} <span aria-hidden="true">→</span></span>
+                </span>
+              </Link>
             ))}
-          </ul>
+          </div>
           <p className="pro-soon__ask">
             <span>For enquiries:</span>
             <strong>{c.contact.name}</strong>
             <a href={`tel:${c.contact.tel}`}><Icon name="phone" mono size={16} />{c.contact.phone}</a>
           </p>
-          <Link to={c.page} className="pro-link pro-soon__more">Meet {c.name} <span aria-hidden="true">→</span></Link>
         </div>
         <div className="pro-grid pro-grid--2">
           {ourProducts.map((p, i) => (
