@@ -58,7 +58,7 @@ function buildSlides(go, index) { // eslint-disable-line no-unused-vars
         </div>
       ),
     },
-    { key: 'services', id: 'services', road: true, signs: serviceSigns(), bg: <MapBackdrop />, body: <ServicesSlide /> },
+    { key: 'services', id: 'services', road: true, signs: serviceSigns(), bg: <MapBackdrop />, body: <ServicesSlide active={index === 1} /> },
     { key: 'solutions', id: 'solutions', body: <SolutionsSlide /> },
     { key: 'work', id: 'work', body: <WorkSlide active={index === 3} /> },
     { key: 'products', id: 'products', body: <ProductsSlide /> },

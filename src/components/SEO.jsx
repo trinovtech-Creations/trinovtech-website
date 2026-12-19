@@ -58,6 +58,12 @@ const STATIC_SEO = {
       'Learn about Trinovtech, a technology consulting and product development company helping teams build reliable digital and embedded products.',
     keywords: 'about Trinovtech, technology consulting company, product development company, Coimbatore technology company',
   },
+  '/fufu': {
+    title: 'fufu - A Learning Console for Young Children | Trinovtech',
+    description:
+      'fufu is a learning console for young children: phonics, maths and science learned by hand with cubes, for Grades 1 to 5, without internet. Watch it in action, see a lesson step by step and read the facts. Coming soon to market, in collaboration with Outside Frog Pvt Ltd.',
+    keywords: 'fufu, kids learning console, phonics, maths, science, learning cubes, classroom device, Trinovtech, Outside Frog',
+  },
   '/privacy-policy': {
     title: 'Privacy Policy | Trinovtech',
     description: 'Read the Trinovtech privacy policy for website visitors and customers.',

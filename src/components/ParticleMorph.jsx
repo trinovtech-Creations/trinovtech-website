@@ -4,7 +4,8 @@ import Icon from './Icon.jsx'
 
 // Canvas of tiny tech symbols (a chip, a cloud, code brackets and so on) that
 // gather into one large tech symbol, hold it, then spin in a whirlpool and
-// re-form as the next one. Pauses when off screen or in a hidden tab.
+// re-form as the next one. Stops drawing (no frames asked for at all) when it
+// is off screen or in a hidden tab, and goes on from where it was after that.
 
 // 'logo' is the company logo (public/logo.png); the rest are icon names.
 const SHAPES = ['logo', 'chip', 'cloud', 'ai', 'robot', 'iot', 'logo', 'code', 'server', 'rocket', 'shield', 'globe']
@@ -153,7 +154,7 @@ export default function ParticleMorph() {
     const canvas = ref.current
     const ctx = canvas.getContext('2d')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let w = 0, h = 0, dpr = 1, raf = 0, alive = true, visible = true
+    let w = 0, h = 0, dpr = 1, raf = 0, timer = 0, alive = true, inView = true, visible = true, sleptAt = 0
     let shapes = [], parts = [], symbols = [], sprites = null, theme = ''
     let shapeIdx = 0, phaseStart = 0, morphing = false
 
@@ -264,10 +265,12 @@ export default function ParticleMorph() {
       phaseStart = performance.now()
     }
 
+    const wake = () => { timer = 0; if (alive && !raf) raf = requestAnimationFrame(frame) }
     const frame = (now) => {
+      raf = 0
       if (!alive) return
-      raf = requestAnimationFrame(frame)
-      if (!visible) return
+      if (!visible) { sleptAt = now; return } // asleep: watch() wakes it
+      if (sleptAt) { phaseStart += now - sleptAt; sleptAt = 0 } // the time asleep does not count
       const el = now - phaseStart
       if (morphing && el > MORPH) { morphing = false; phaseStart = now }
       else if (!morphing && el > (shapes[shapeIdx].logo ? LOGO_HOLD : HOLD) && !reduce) {
@@ -278,6 +281,13 @@ export default function ParticleMorph() {
         morphing = true; phaseStart = now
       }
       const e = morphing ? Math.min(1, el / MORPH) : 1 // eased per use below
+      // While a symbol stands formed, only the free ones drift, and slowly: about twenty pictures a second
+      // are enough (the first half second is drawn in full: the last symbols land and flash then). The next
+      // picture is then asked for after a pause, not on every frame: a page that asks for every frame makes
+      // the browser work through all its other animations on the main thread each time as well.
+      const slow = !morphing && el > 600 ? 3 : 1
+      if (slow > 1) timer = setTimeout(wake, 34)
+      else raf = requestAnimationFrame(frame)
 
       if (morphing) {
         // flowing trails while the whirlpool spins; they clear up as the symbol completes
@@ -290,7 +300,7 @@ export default function ParticleMorph() {
         let x, y
         let formed = !morphing
         if (p.free) {
-          p.x += p.vx; p.y += p.vy
+          p.x += p.vx * slow; p.y += p.vy * slow
           if (morphing) {
             // free dots circle the centre with the spinner (strongest mid-way)
             const k = Math.sin(Math.PI * Math.min(1, el / MORPH)) * 0.03
@@ -354,15 +364,21 @@ export default function ParticleMorph() {
     }
 
     const onResize = () => { layout(); measureText(); if (shapes.length) setTargets(shapeIdx, false) }
-    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting && !document.hidden })
-    const onVis = () => { visible = !document.hidden }
+    // In sight: some of the canvas shows. (A canvas that only touches the screen's edge, as it does while the
+    // next slide is open, counts as "intersecting" for the browser: it went on drawing there, unseen.)
+    const watch = () => {
+      visible = inView && !document.hidden
+      if (visible && alive && !raf && !timer && shapes.length) raf = requestAnimationFrame(frame)
+    }
+    const io = new IntersectionObserver((entries) => { inView = entries[entries.length - 1].intersectionRatio >= 0.01; watch() }, { threshold: [0, 0.01] })
+    const onVis = watch
 
     Promise.all([loadSymbols(), ...SHAPES.map((n) => (n === 'logo' ? sampleLogo() : sampleIcon(n)))]).then(([sym, ...s]) => {
       if (!alive) return
       symbols = sym
       shapes = s
       init()
-      raf = requestAnimationFrame(frame)
+      watch()
     }).catch(() => {})
     io.observe(canvas)
     window.addEventListener('resize', onResize)
@@ -370,6 +386,7 @@ export default function ParticleMorph() {
     return () => {
       alive = false
       cancelAnimationFrame(raf)
+      clearTimeout(timer)
       io.disconnect()
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVis)

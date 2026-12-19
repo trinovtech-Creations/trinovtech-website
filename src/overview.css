@@ -143,6 +143,15 @@
   animation: ov-wheel 1.6s ease-in-out infinite;
 }
 @keyframes ov-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+.ov-scroll-hint.is-hidden .ov-mouse span { animation-play-state: paused; }
+
+/* Nothing moves where nobody looks. A slide's own animations stand still unless it is the slide we are on, and
+   so do the upright map's while we drive over it (it is hidden then) and once we are past it (.is-away: its
+   slide stays "active" one slide on, for the way back). Left running, the animations of all seven
+   slides kept the browser at work on every frame, on whatever slide the visitor was. */
+.ov-slide:not(.is-active) *, .ov-slide:not(.is-active) *::before, .ov-slide:not(.is-active) *::after,
+.ov-road.is-driving .ov-road__sheet *, .ov-road.is-driving .ov-road__sheet *::before, .ov-road.is-driving .ov-road__sheet *::after,
+.ov-road.is-away .ov-road__sheet *, .ov-road.is-away .ov-road__sheet *::before, .ov-road.is-away .ov-road__sheet *::after { animation-play-state: paused !important; }
 
 /* ---------- Entrance animations (replay every time a slide opens) ---------- */
 .ov-a, .ov-word__in { opacity: 0; }
@@ -727,6 +736,7 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 .pro-soon__ask strong { color: var(--text); }
 .pro-soon__ask a { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--accent); }
 .pro-soon__ask a:hover { text-decoration: underline; }
+.pro-soon__more { justify-self: start; }
 
 /* 04 Work: featured case */
 .pro-case {
@@ -887,7 +897,7 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   .sk *, .is-active .sk [pathLength] { animation: none !important; stroke-dashoffset: 0; }
 }
 
-/* ---------- 02 Services: a road that writes "service view map", with the services as locations ---------- */
+/* ---------- 02 Services: a road that writes "road map", with the services as locations ---------- */
 .ov-a--pop { --anim: ov-pop; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 #services .pro-label { margin-bottom: 10px; }
@@ -965,14 +975,18 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 .rd-road--shadow2, .rd-road--shadow, .rd-road--base, .rd-road--edge, .rd-road--top { stroke-dasharray: var(--pave, 1) calc(var(--pave, 1) * 2); stroke-dashoffset: var(--pave, 1); } /* --pave: the road's length on screen over its drawn length (set by the slide) */
 .is-active .rd-road--shadow2, .is-active .rd-road--shadow, .is-active .rd-road--base, .is-active .rd-road--edge, .is-active .rd-road--top { animation: rd-pave 3.6s cubic-bezier(0.5, 0, 0.3, 1) 0.4s both; }
 .is-active .rd-road--line { animation: rd-show 0.6s ease 3.9s both; }
-/* the dots of the i's: each appears as the road reaches its letter (--when: how far through the writing that is) */
-.rd-dot { opacity: 0; }
-.rd-dot .rd-road { stroke-dasharray: none; stroke-dashoffset: 0; animation: none; }
-.is-active .rd-dot { animation: rd-show 0.4s ease calc(0.4s + 3.6s * var(--when, 0.5)) both; }
 @keyframes rd-pave { to { stroke-dashoffset: 0; } }
 @keyframes rd-show { to { opacity: 1; } }
-.rd-car { r: 5px; fill: #3ddc97; opacity: 0; filter: drop-shadow(0 0 6px rgba(61, 220, 151, 0.95)); }
-.is-active .rd-car { animation: rd-show 0.5s ease 4s both; }
+/* lights running along the road: three dots, each moved from point to point of the road by the compositor
+   (rd-drive: its steps are written by the slide when it measures the map) */
+.rd-cars { position: absolute; inset: 0; pointer-events: none; }
+.rd-car {
+  position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #3ddc97; box-shadow: 0 0 8px 1px rgba(61, 220, 151, 0.95); opacity: 0; will-change: transform, opacity;
+}
+.is-active .rd-car { animation: rd-show 0.5s ease 4s both, rd-drive 42s linear infinite; }
+.is-active .rd-car:nth-child(2) { animation-delay: 4s, -14s; }
+.is-active .rd-car:nth-child(3) { animation-delay: 4s, -28s; }
 
 /* road signs and the two ends */
 .rd-end {
@@ -1025,9 +1039,10 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 [data-theme="dark"] .rd-pin__label strong { color: #e7eef8; }
 [data-theme="dark"] .rd-pin__n { filter: brightness(1.4); }
 .rd-pin__list { display: none; } /* the locations carry the links on large screens */
-/* top: the building stands on the far side of the road, its name to the right */
-.rd-pin--top .rd-pin__btn { left: calc(var(--lm) / -2); bottom: calc(var(--tube) * 0.5 - 3px); }
+/* top: the building stands on the far side of the road, its name to the right (topl: to the left) */
+.rd-pin--top .rd-pin__btn, .rd-pin--topl .rd-pin__btn { left: calc(var(--lm) / -2); bottom: calc(var(--tube) * 0.5 - 3px); }
 .rd-pin--top .rd-pin__label { left: calc(100% + 4px); top: 46%; transform: translateY(-50%); }
+.rd-pin--topl .rd-pin__label { right: calc(100% + 4px); top: 46%; transform: translateY(-50%); }
 /* left: the building stands to the left of the road, its name underneath */
 .rd-pin--left .rd-pin__btn { right: calc(var(--tube) * 0.62); top: calc(var(--lm) * -0.92); }
 .rd-pin--left .rd-pin__label { top: calc(100% + 2px); left: 50%; transform: translateX(-50%); text-align: center; align-items: center; }
@@ -1045,12 +1060,23 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   position: relative; z-index: 1; flex: none; box-sizing: border-box; width: calc(var(--s) * 0.23); height: calc(var(--s) * 0.23); border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #b5ecff 0%, #38b6ff 48%, #1f7bff 100%);
   border: 2.5px solid #fff; box-shadow: 0 0 0 1px rgba(21, 70, 216, 0.35), 0 3px 8px rgba(8, 30, 110, 0.55), 0 0 14px rgba(56, 182, 255, 0.75);
-  animation: rd-bob var(--fd, 4s) ease-in-out var(--fp, 0s) infinite;
 }
 .rd-loc__pin::before { /* its signal ring */
-  content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--blue);
-  animation: rd-pulse 2.8s ease-out var(--fp, 0s) infinite;
+  content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--blue); opacity: 0;
 }
+/* The marker bobs and its ring spreads, while the slide is open. Two things keep these 62 animations with the
+   compositor, off the browser's main thread (where they ran on every frame, whatever slide was open):
+   - they start only once the locations have made their entrance (.rd[data-live], set by the slide): started
+     on a location that is still unseen, an animation stays on the main thread;
+   - each marker keeps its own rhythm, but out of a few fixed ones (three lengths, four starts), not from a
+     length and a start of its own handed over in custom properties. */
+.rd[data-live] .rd-loc.is-placed .rd-loc__pin { animation: rd-bob 4s ease-in-out infinite; }
+.rd[data-live] .rd-loc.is-placed .rd-loc__pin::before { animation: rd-pulse 2.8s ease-out infinite; }
+.rd[data-live] .rd-loc.is-placed:nth-child(3n) .rd-loc__pin { animation-duration: 3.4s; }
+.rd[data-live] .rd-loc.is-placed:nth-child(3n + 1) .rd-loc__pin { animation-duration: 4.7s; }
+.rd[data-live] .rd-loc.is-placed:nth-child(4n + 1) .rd-loc__pin, .rd[data-live] .rd-loc.is-placed:nth-child(4n + 1) .rd-loc__pin::before { animation-delay: -0.8s; }
+.rd[data-live] .rd-loc.is-placed:nth-child(4n + 2) .rd-loc__pin, .rd[data-live] .rd-loc.is-placed:nth-child(4n + 2) .rd-loc__pin::before { animation-delay: -1.7s; }
+.rd[data-live] .rd-loc.is-placed:nth-child(4n + 3) .rd-loc__pin, .rd[data-live] .rd-loc.is-placed:nth-child(4n + 3) .rd-loc__pin::before { animation-delay: -2.5s; }
 @keyframes rd-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 @keyframes rd-pulse { 0% { transform: scale(0.9); opacity: 0.75; } 70%, 100% { transform: scale(2.4); opacity: 0; } }
 .rd-loc__sym { /* the map symbol the marker stands on: a plot lined up with the map's streets, carrying the service's sign in white, as map legend symbols are drawn */
@@ -1115,11 +1141,11 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 .rd--stack .rd-end--start { left: 0; }
 @media (prefers-reduced-motion: reduce) {
   .rd-road { stroke-dashoffset: 0; animation: none !important; }
-  .rd-road--line, .rd-dot { opacity: 1; }
+  .rd-road--line { opacity: 1; }
   .rd-car { display: none; }
   .rd-zones { opacity: 1; animation: none !important; }
   .rd-loc { opacity: 1; animation: none !important; }
-  .rd-loc__pin, .rd-loc__pin::before { animation: none; }
+  .rd-loc__pin, .rd-loc__pin::before { animation: none !important; }
 }
 
 
@@ -1265,7 +1291,10 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
   background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 4px);
 }
 /* each one switches on as it comes in sight (the first group one after the other as the slide lands), then flickers a little now and then */
-.ov-holo.is-on .ov-holo__card { animation: hg-on 0.7s ease-out calc(var(--j) * 0.07s) backwards, hg-flicker 6.5s linear calc(1.6s + var(--k) * 0.37s) infinite; }
+.ov-holo.is-on .ov-holo__card { animation: hg-on 0.7s ease-out calc(var(--j) * 0.07s) backwards; }
+/* The flicker is on what the panel says, not on the panel itself: two animations on one element that both change its
+   opacity cannot be given to the compositor, and the flicker then ran on the main thread for as long as a panel showed. */
+.ov-holo.is-on .ov-holo__card > * { animation: hg-flicker 6.5s linear calc(1.6s + var(--k) * 0.37s) infinite; }
 .ov-holo__card:hover { transform: translateY(-0.25em) scale(1.03); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3) inset, 0 0 26px 4px rgba(var(--tint), 0.75), 0 0 70px 10px rgba(var(--tint), 0.32), inset 0 0 34px rgba(var(--tint), 0.32); }
 /* the beam that carries the panel, from the pad on the ground */
 .ov-holo__beam {
@@ -1359,8 +1388,16 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
     linear-gradient(90deg, transparent 44%, var(--spark) 50%, transparent 56%);
   --spark: color-mix(in srgb, var(--accent) 70%, #fff);
   filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 2px #fff);
-  animation: sk-spark var(--tw) ease-in-out var(--to) infinite;
+  animation: sk-spark 3.4s ease-in-out infinite;
 }
+/* each sparkle in its own rhythm, out of a few fixed ones (as the map's markers, and for the same reason) */
+.sk-spark:nth-child(4n) { animation-duration: 2.3s; }
+.sk-spark:nth-child(4n + 1) { animation-duration: 4.2s; }
+.sk-spark:nth-child(4n + 2) { animation-duration: 4.9s; }
+.sk-spark:nth-child(5n + 1) { animation-delay: -1.1s; }
+.sk-spark:nth-child(5n + 2) { animation-delay: -2.3s; }
+.sk-spark:nth-child(5n + 3) { animation-delay: -3.4s; }
+.sk-spark:nth-child(5n + 4) { animation-delay: -4.6s; }
 @keyframes sk-spark {
   0%, 35%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
   60% { opacity: 1; transform: scale(1) rotate(45deg); }
@@ -1404,17 +1441,18 @@ a.pro-cell:hover { background: color-mix(in srgb, var(--accent) 6%, transparent)
 .ov-top.is-hidden { opacity: 0; pointer-events: none; }
 .ov-top__arrows { position: relative; width: 26px; height: 30px; }
 .ov-top__arrows i {
-  position: absolute; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+  position: absolute; left: 50%; top: 0; width: 14px; height: 14px; margin-left: -7px;
   border-left: 2.5px solid var(--accent); border-top: 2.5px solid var(--accent); border-radius: 2px;
   rotate: 45deg; opacity: 0; animation: ov-up-chev 1.5s ease-in-out infinite;
 }
 .ov-top__arrows i:nth-child(2) { animation-delay: 0.2s; }
 .ov-top__arrows i:nth-child(3) { animation-delay: 0.4s; }
 @keyframes ov-up-chev {
-  0% { top: 20px; opacity: 0; }
+  0% { translate: 0 20px; opacity: 0; }
   40% { opacity: 1; }
-  100% { top: 0; opacity: 0; }
+  100% { translate: 0 0; opacity: 0; }
 }
+.ov-top.is-hidden .ov-top__arrows i { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .ov-top__arrows i { animation: none; opacity: 1; top: 8px; } }
 
 /* catchy subheading under the home headline */
