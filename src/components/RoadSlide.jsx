@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { ease } from './roadMotion.js'
 import { buildWorld, poseAt, view, project, sheetMatrix, drawGround, drawFx, tintAt, smooth } from './mapDrive.js'
+import { pathLength, pathPoints } from './pathPoints.js'
 
 // The "page road" theme on a home-page slide (used for the Services map): the
 // map drops flat, and we are taken along its own road.
@@ -9,8 +10,8 @@ import { buildWorld, poseAt, view, project, sheetMatrix, drawGround, drawFx, tin
 // it always did. Moving on from it:
 //   1. the map falls backwards and lies flat, and turns into a hologram (it
 //      takes the dark colours, whatever the site's theme, and its road lights up);
-//   2. the view zooms in to where the road starts: the start of the "s" of
-//      "service view map";
+//   2. the view zooms in to where the road starts: the foot of the "r" of
+//      "road map";
 //   3. from there every step drives on along the road, through all the bends
 //      of the writing, to the next stop. At each stop two services stand
 //      beside the road as holograms (`signs`: one for each service, in the
@@ -78,7 +79,7 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
     const st = {
       top: 0, zone: 0, y: 0, was: 0, speed: 0, vh: 0, vw: 0, end: 0, unpin: 0, high: 0, come: 0, melt0: 0, melt1: 0, front: 2,
       flat: false, tilt: 0, turn: 0, landed: false, arc: 0, lift: 1, fly: false, drawn: '', shone: '', stop: -1, driving: false,
-      holo: false, themed: false, dark: false, coming: false, sw: 0, raf: 0, last: 0, tick: 0, home: [0, 0], tube: 20, made: '',
+      holo: false, themed: false, dark: false, coming: false, away: false, sw: 0, raf: 0, nap: 0, still: false, last: 0, home: [0, 0], tube: 20, made: '',
     }
     let world = null
     let ys = [] // how far the block is scrolled at each stop, in px
@@ -143,6 +144,7 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
       plane.style.transform = st.tilt ? `rotateX(${st.tilt.toFixed(3)}deg)` : ''
       groundRef.current.style.opacity = paperRef.current.style.opacity = ease(st.tilt / 9).toFixed(3)
       fogRef.current.style.opacity = ease(st.tilt / 34).toFixed(3)
+      st.still = false
       if (!world) return
       const v = view(world, poseAt(world, st.arc, st.lift, st.home), st.tilt)
       // the upright slide lies on the same ground while we are high above it, and is gone on the drive
@@ -173,8 +175,10 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
           }
         })
       }
-      // what moves while we stand still (at half the rate, when nothing else moves)
-      if (key !== st.shone || ++st.tick % 2 === 0) { st.shone = key; drawFx(light, world, v, o, now) }
+      // what moves while we stand still: the lights (frame() slows down while they are all that moves)
+      st.still = key === st.shone
+      st.shone = key
+      drawFx(light, world, v, o, now)
       // the sign over the drive: which area we are in, which services stand here
       const driving = st.flat && st.lift < 0.5 && st.y < st.unpin - st.vh * 0.25
       if (driving !== st.driving) { st.driving = driving; block.classList.toggle('is-driving', driving) }
@@ -226,9 +230,21 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
       }
       draw(now)
       // go on while the map is down and in sight (its lights move), or still on its way up
-      if ((st.flat || st.tilt > 0) && st.y < st.high - 2) st.raf = requestAnimationFrame(frame)
+      if ((st.flat || st.tilt > 0) && st.y < st.high - 2) {
+        // Standing still, only the lights move: thirty pictures a second are enough, and the next one is asked
+        // for after a pause, not on every frame (a page that asks for every frame makes the browser work
+        // through all its other animations on the main thread each time as well).
+        if (st.still) st.nap = setTimeout(wake, 24)
+        else st.raf = requestAnimationFrame(frame)
+      }
     }
-    const kick = () => { if (!st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(frame) } }
+    const wake = () => { st.nap = 0; if (!st.raf) st.raf = requestAnimationFrame(frame) }
+    const kick = () => {
+      if (st.raf) return
+      if (st.nap) { clearTimeout(st.nap); st.nap = 0 } // woken early: the clock is still right
+      else st.last = performance.now()
+      st.raf = requestAnimationFrame(frame)
+    }
 
     const lay = (flat) => { if (st.flat !== flat) { st.flat = flat; block.classList.toggle('is-flat', flat) } }
     const read = () => {
@@ -237,6 +253,9 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
       else if (y >= st.zone) lay(true)
       else if (y !== st.y) lay(y > st.y) // inside the zone: down drops it, up stands it
       st.y = y
+      // past the whole block (we are on the next slide): the upright map's animations stand still (.is-away in the CSS)
+      const away = y >= st.high - 2
+      if (away !== st.away) { st.away = away; block.classList.toggle('is-away', away) }
       melt(y)
       come(y)
       dim()
@@ -270,16 +289,16 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
         if (made !== st.made) {
           st.made = made
           const [bw, bh] = root.dataset.vb.split(' ').map(Number), [ux, uy] = root.dataset.unit.split(' ').map(Number)
-          const total = track.getTotalLength(), count = 4800
-          const raw = []
-          for (let j = 0; j <= count; j++) { const p = track.getPointAtLength((total * j) / count); raw.push([(p.x * W) / bw, (p.y * H) / bh]) }
+          // (the points come from our own reading of the path: asking the browser for 4800 of them froze the page for seconds)
+          const road = track.getAttribute('d'), count = 4800
+          const raw = pathPoints(road, count).map(([x, y]) => [(x * W) / bw, (y * H) / bh])
           const tones = areas.map((a) => {
             const node = holos.find((h) => h.node.classList.contains(a.tone))?.node
             const rgb = node ? getComputedStyle(node).getPropertyValue('--tint').split(',').map((x) => parseInt(x, 10)) : []
             return rgb.length === 3 && rgb.every((x) => x >= 0) ? rgb : [96, 165, 235]
           })
           world = buildWorld({
-            raw, startAt: Math.round((count * lead.getTotalLength()) / total), W, H, vw, vh,
+            raw, startAt: Math.round((count * pathLength(lead.getAttribute('d'))) / pathLength(road)), W, H, vw, vh,
             unit: [(ux * W) / bw, (uy * H) / bh], groups: areas.map((a, k) => ({ ...a, tone: tones[k] })),
           })
           stopsOn = new Float32Array(world.stops.length)
@@ -323,6 +342,7 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
     return () => {
       cancelAnimationFrame(st.raf)
       cancelAnimationFrame(st.sw)
+      clearTimeout(st.nap)
       plane.style.transform = ''
       sheet.style.transform = sheet.style.opacity = sheet.style.visibility = ''
       holos.forEach(hide)
@@ -331,7 +351,7 @@ export default function RoadSlide({ active, bg, children, slot, signs = [], onMa
       stage.style.maskImage = stage.style.webkitMaskImage = ''
       stage.style.perspective = ''
       if (after) after.classList.remove('is-visible', 'is-coming')
-      block.classList.remove('is-flat', 'is-driving')
+      block.classList.remove('is-flat', 'is-driving', 'is-away')
       el.style.overflowAnchor = ''
       ro.disconnect()
       mo.disconnect()

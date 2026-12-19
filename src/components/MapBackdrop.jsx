@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 // Background of the Services slide: a quiet city map (streets, blocks with
 // building footprints, parks, a river and a bay). It is only a backdrop: the
-// road that writes "service view map", the landmarks and the service locations sit on top.
+// road that writes "road map", the landmarks and the service locations sit on top.
 // Drawn in a 1600 x 900 box that covers the slide (cropped, never stretched).
 
 const W = 1600

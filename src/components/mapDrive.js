@@ -1,7 +1,7 @@
 // The drive along the Services map's own road (RoadSlide.jsx).
 //
 // Once the map lies flat, the view zooms in to where its road starts (the
-// start of the "s" of "service view map") and from there we are taken along
+// foot of the "r" of "road map") and from there we are taken along
 // the whole road, through every bend of the writing, as a navigation app
 // would: a marker runs along the road, the view follows it, and the services
 // stand beside the road as holograms, two at each stop.
@@ -70,7 +70,7 @@ function average(src, half) {
 }
 
 // raw       the road as points in map px, evenly along its drawing ([x, y] pairs)
-// startAt   the index in raw where the road proper starts (the start of the "s")
+// startAt   the index in raw where the road proper starts (the foot of the "r")
 // W, H      the map's size on the page; vw, vh: the screen
 // unit      [across, up]: map px in one unit of the letters
 // groups    the areas in the order of the road: { tone: [r, g, b], count }
@@ -119,7 +119,7 @@ export function buildWorld({ raw, startAt, W, H, vw, vh, unit, groups }) {
       if (seen.has(k)) seen.get(k).push(i); else seen.set(k, [i])
     }
   }
-  // sharp turns (the points of the v and the w, the ends of arms): the road is rounded off there
+  // sharp turns (the foot of a stem, the ends of arms): the road is rounded off there
   const corner = new Uint8Array(n)
   for (let i = 2; i < n - 2; i++) {
     const a = Math.atan2(PY[i] - PY[i - 2], PX[i] - PX[i - 2]), b = Math.atan2(PY[i + 2] - PY[i], PX[i + 2] - PX[i])
@@ -322,7 +322,9 @@ export function drawGround(ctx, w, v, o) {
         if (pts.every((p) => p[1] < near) || pts.every((p) => p[1] > far)) return
         const scr = pts.map((p) => put(p[0], Math.max(near, p[1])))
         if (scr.every((p) => p[0] < -30) || scr.every((p) => p[0] > w.vw + 30)) return
-        path.moveTo(scr[0][0], scr[0][1]); for (let k = 1; k < 4; k++) path.lineTo(scr[k][0], scr[k][1]); path.closePath()
+        // back to the first corner by a line: closePath() measures the whole path so far on every call, which with
+        // two thousand blocks in one path was the largest single cost of a frame of the drive
+        path.moveTo(scr[0][0], scr[0][1]); for (let k = 1; k < 4; k++) path.lineTo(scr[k][0], scr[k][1]); path.lineTo(scr[0][0], scr[0][1])
       }
       for (let r = r0; r < r1; r++) {
         const va = rows.at[r] + gap, vb = rows.at[r + 1] - gap
@@ -387,7 +389,7 @@ export function drawGround(ctx, w, v, o) {
     const ribbon = (half, k0, k1) => {
       for (let k = k0; k <= k1; k++) { const p = put(BX[k] + NX[k] * half, Math.max(near, BT[k] + NT[k] * half)); if (k === k0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]) }
       for (let k = k1; k >= k0; k--) { const p = put(BX[k] - NX[k] * half, Math.max(near, BT[k] - NT[k] * half)); ctx.lineTo(p[0], p[1]) }
-      ctx.closePath()
+      // not closed by hand: a shape that is only filled closes itself (and closePath() is slow on a long path)
     }
     // a round patch on the ground (a circle lying flat): where the road turns sharply, the stops, the pads
     const disc = (X, T, r) => {
@@ -421,7 +423,7 @@ export function drawGround(ctx, w, v, o) {
           if (k % DASH > 2 || w.again[k] || w.again[k + 1]) continue
           const p0 = put(BX[k] + NX[k] * half, Math.max(near, BT[k] + NT[k] * half)), p1 = put(BX[k + 1] + NX[k + 1] * half, Math.max(near, BT[k + 1] + NT[k + 1] * half))
           const p2 = put(BX[k + 1] - NX[k + 1] * half, Math.max(near, BT[k + 1] - NT[k + 1] * half)), p3 = put(BX[k] - NX[k] * half, Math.max(near, BT[k] - NT[k] * half))
-          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath()
+          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1])
         }
       }
       ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill()

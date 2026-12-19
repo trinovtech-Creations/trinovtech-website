@@ -15,8 +15,9 @@ export const comingProduct = {
   name: 'fufu',
   icon: 'cube',
   status: 'Coming soon to market',
+  page: '/fufu', // its own page
   partner: 'Outside Frog Pvt Ltd',
-  text: 'An offline learning device with tactile cubes, audio and a paper-like screen. Children in Grades 1 to 5 learn reading, writing, maths and spoken English in their own language. Up to four children share one fufu.',
+  text: 'A learning console for young children, with a screen, sound and cubes they can hold. Phonics, maths and science for Grades 1 to 5, learned by hand. Up to four children share one fufu.',
   parts: [
     { name: 'Console', icon: 'console' },
     { name: 'Keypad joystick', icon: 'joystick' },

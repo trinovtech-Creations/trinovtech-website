@@ -4,6 +4,7 @@ import Icon from '../components/Icon.jsx'
 import Landmark from '../components/Landmark.jsx'
 import { setServiceArea, useServiceArea } from '../components/serviceArea.js'
 import { ROADS, PINS } from '../components/serviceRoad.js'
+import { pathLength, pathPoints } from '../components/pathPoints.js'
 import { ourProducts, comingProduct } from '../data/ourProducts.js'
 import { services, serviceCategories } from '../data/services.js'
 import { solutions } from '../data/solutions.js'
@@ -52,10 +53,10 @@ function TabTimer({ on, paused }) {
   return <span className={`pro-timer${on ? ' is-on' : ''}${paused ? ' is-paused' : ''}`} style={{ '--ms': `${ROTATE_MS}ms` }} />
 }
 
-/* ---------- 02 Services: a map, with a road that writes "service view map" and the services as locations ---------- */
+/* ---------- 02 Services: a map, with a road that writes "road map" and the services as locations ---------- */
 // The slide is a city map (MapBackdrop, the slide's bg). One road writes
-// "service view map" across it in running (joined, leaning) small letters, in the order a
-// product is built: in from the left (Your idea), through the three words,
+// "road map" across it in running (joined, leaning) small letters, in the order a
+// product is built: in from the left (Your idea), through the two words,
 // out to the right (Launch). Each service area is a landmark building
 // on the road. Every service is a location on the map: a symbol that stands
 // for the service, with a blue location marker on top and its name under it,
@@ -66,15 +67,10 @@ function TabTimer({ on, paused }) {
 // or Esc, clears that.
 const pct = (v, total) => `${(v / total) * 100}%`
 
-// Road samples in px (`vb`: the size of the road's drawing).
-function sampleRoad(path, w, h, n, vb) {
-  const total = path.getTotalLength()
-  const pts = []
-  for (let i = 0; i <= n; i++) {
-    const p = path.getPointAtLength((total * i) / n)
-    pts.push({ x: (p.x * w) / vb.W, y: (p.y * h) / vb.H })
-  }
-  return pts
+// Road samples in px on a map w by h (`vb`: the road's layout). The points come from our own reading of the
+// path (pathPoints.js): asking the browser for them froze the page for seconds.
+function sampleRoad(vb, w, h, n) {
+  return pathPoints(vb.road, n).map(([x, y]) => ({ x: (x * w) / vb.W, y: (y * h) / vb.H }))
 }
 
 // Box of `el` inside `root`, from offsets plus each element's own translate
@@ -107,10 +103,10 @@ const ROAD_COST = 140 // how much emptier (px to the nearest ball) a spot on the
 // heading, the landmarks, the labels, the logo and each other, and off the
 // road where there is room, and mark each area's region of the map. Returns
 // each location's top-left corner and the regions, in px inside `root`.
-function placeSpots(root, path, pins, groups, sizes, vb) {
+function placeSpots(root, pins, groups, sizes, vb) {
   const W = root.clientWidth, H = root.clientHeight
   const tube = parseFloat(getComputedStyle(root.querySelector('.rd-road--base')).strokeWidth) || 40
-  const road = sampleRoad(path, W, H, 560, vb)
+  const road = sampleRoad(vb, W, H, 560)
   // The slide fills the screen when it is in view. Everything is measured
   // from layout offsets inside it, not from the screen, so neither a scroll in
   // progress nor the slide's zoom-in as it becomes active shifts the result.
@@ -138,8 +134,6 @@ function placeSpots(root, path, pins, groups, sizes, vb) {
   })
   // the landmarks (building and label) and the end labels
   root.querySelectorAll('.rd-pin__btn, .rd-pin__label, .rd-end').forEach((el) => keep.push(pad(boxIn(el, root), 8)))
-  // the dots of the road's two i's
-  vb.dots.forEach(([x, y]) => { const cx = (x * W) / vb.W, cy = (y * H) / vb.H; keep.push([cx - tube / 2 - 4, cy - tube / 2 - 4, cx + tube / 2 + 4, cy + tube / 2 + 4]) })
   // the section label above the map; the logo, the back-to-top arrow and the
   // call buttons, which are fixed to the screen
   const label = root.parentElement?.querySelector('.pro-label')
@@ -298,7 +292,7 @@ export function serviceSigns() {
   )
 }
 
-export function ServicesSlide() {
+export function ServicesSlide({ active }) {
   // The writing is on one line on a wide map and on two lines on a tall one (phones, tablets held upright);
   // on a small map the locations are small and carry no names. Both follow the map's own size (see below).
   const [kind, setKind] = useState(() => (typeof window !== 'undefined' && window.innerWidth <= 1100 && window.innerWidth < window.innerHeight * 0.9 ? 'stack' : 'line'))
@@ -309,10 +303,20 @@ export function ServicesSlide() {
   const sel = useServiceArea() // area whose locations are picked out
   const rootRef = useRef(null)
   const roadRef = useRef(null)
+  const carsRef = useRef(null) // the style sheet that holds the lights' way along the road
   const [layout, setLayout] = useState(null) // each location's place (by service slug) and the areas' regions
   const spots = layout?.spots
   const zones = layout?.zones
   useEffect(() => () => setServiceArea(null), []) // clear when leaving the page
+
+  // The locations' markers start to bob once the locations have made their entrance (about 4.4 s after the
+  // slide opens), and stop when the slide is left: see .rd[data-live] in the CSS for why not at once.
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    if (!active) return undefined
+    const t = setTimeout(() => setLive(true), 4600)
+    return () => { clearTimeout(t); setLive(false) }
+  }, [active])
 
   // Esc clears the picked area
   useEffect(() => {
@@ -337,13 +341,16 @@ export function ServicesSlide() {
         // The road is laid by sliding a dash along it. Its strokes are sized on
         // screen, so the dash must be as long as the road is on screen: without
         // this the road stops short of Launch on screens wider than the drawing.
-        const drawn = sampleRoad(path, root.offsetWidth, root.offsetHeight, 400, vb)
+        const drawn = sampleRoad(vb, root.offsetWidth, root.offsetHeight, 400)
         let onScreen = 0
         for (let i = 1; i < drawn.length; i++) onScreen += Math.hypot(drawn[i].x - drawn[i - 1].x, drawn[i].y - drawn[i - 1].y)
-        root.style.setProperty('--pave', ((onScreen / path.getTotalLength()) * 1.02).toFixed(3))
+        root.style.setProperty('--pave', ((onScreen / pathLength(vb.road)) * 1.02).toFixed(3))
+        // The lights that run along the road: their way as steps of a move from point to point, which the
+        // browser's compositor plays by itself (a light moved along the path redraws the map on every frame).
+        if (carsRef.current) carsRef.current.textContent = `@keyframes rd-drive{${drawn.map((q, i) => `${((i / (drawn.length - 1)) * 100).toFixed(3)}%{transform:translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)}`).join('')}}`
         const sizes = {}
         root.querySelectorAll('.rd-loc').forEach((el) => { sizes[el.dataset.slug] = el.offsetWidth })
-        const out = placeSpots(root, path, pins, pins.map((p) => lists[p.k]), sizes, vb)
+        const out = placeSpots(root, pins, pins.map((p) => lists[p.k]), sizes, vb)
         setLayout({ spots: Object.fromEntries(out.spots.map((m) => [m.slug, m])), zones: out.zones })
       })
     }
@@ -357,7 +364,7 @@ export function ServicesSlide() {
   return (
     <>
       <Label n={2}>Services</Label>
-      <div className={`rd rd--${kind}${compact ? ' rd--compact' : ''}`} ref={rootRef} data-open={sel || undefined} data-vb={`${vb.W} ${vb.H}`} data-unit={vb.unit.join(' ')}>
+      <div className={`rd rd--${kind}${compact ? ' rd--compact' : ''}`} ref={rootRef} data-open={sel || undefined} data-live={live ? '' : undefined} data-vb={`${vb.W} ${vb.H}`} data-unit={vb.unit.join(' ')}>
         <h2 className="sr-only">Idea to launch.</h2>
         {/* the areas' regions of the map, under the road */}
         {zones && (
@@ -397,23 +404,12 @@ export function ServicesSlide() {
           <path className="rd-road rd-road--edge" d={vb.road} pathLength="1" />
           <path className="rd-road rd-road--top" d={vb.road} pathLength="1" />
           <path className="rd-road rd-road--line" d={vb.line} />
-          {/* the dots of the two i's: a short stub of road each, drawn as a round dot */}
-          {vb.dots.map(([x, y, when]) => (
-            <g key={x} className="rd-dot" style={{ '--when': when }}>
-              <path className="rd-road rd-road--base" d={`M ${x} ${y} l 0.01 0`} />
-              <path className="rd-road rd-road--edge" d={`M ${x} ${y} l 0.01 0`} />
-              <path className="rd-road rd-road--top" d={`M ${x} ${y} l 0.01 0`} />
-            </g>
-          ))}
         </svg>
-        {/* lights running along the road: their own layer, so the road is not repainted as they move */}
-        <svg className="rd-map rd-map--cars" viewBox={`0 0 ${vb.W} ${vb.H}`} preserveAspectRatio="none" aria-hidden="true">
-          {[0, 1, 2].map((k) => (
-            <circle key={k} className="rd-car" r="7">
-              <animateMotion dur="42s" begin={`${-k * 14}s`} repeatCount="indefinite" path={vb.road} />
-            </circle>
-          ))}
-        </svg>
+        {/* lights running along the road (their way: the rd-drive steps written into this style sheet when the map is measured) */}
+        <style ref={carsRef} />
+        <div className="rd-cars" aria-hidden="true">
+          {[0, 1, 2].map((k) => <i key={k} className="rd-car" />)}
+        </div>
         <span className="rd-end rd-end--start" aria-hidden="true" style={kind === 'stack' ? { top: `calc(${pct(vb.ends.start[1], vb.H)} + 12px)` } : undefined}>Your idea</span>
         <span className="rd-end rd-end--finish" aria-hidden="true" style={kind === 'stack' ? { top: `calc(${pct(vb.ends.finish[1], vb.H)} + 12px)`, right: 0 } : undefined}>Launch</span>
 
@@ -431,7 +427,6 @@ export function ServicesSlide() {
                 style={{
                   ...(at ? { left: at.x, top: at.y } : null),
                   '--n': h(3), // when it appears
-                  '--fd': `${(3 + h(6) * 2).toFixed(1)}s`, '--fp': `${(-h(7) * 5).toFixed(1)}s`, // the marker's own rhythm
                 }}
               >
                 <span className="rd-loc__pin" aria-hidden="true" />
@@ -582,6 +577,7 @@ export function ProductsSlide() {
             <strong>{c.contact.name}</strong>
             <a href={`tel:${c.contact.tel}`}><Icon name="phone" mono size={16} />{c.contact.phone}</a>
           </p>
+          <Link to={c.page} className="pro-link pro-soon__more">Meet {c.name} <span aria-hidden="true">→</span></Link>
         </div>
         <div className="pro-grid pro-grid--2">
           {ourProducts.map((p, i) => (
