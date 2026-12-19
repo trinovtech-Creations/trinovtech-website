@@ -42,6 +42,10 @@ jobs:
       # page refreshes (e.g. /services/foo) don't 404 on GitHub Pages.
       - name: Add SPA 404 fallback
         run: cp dist/index.html dist/404.html
+      # Real pages for the product routes, so they answer 200 (not 404)
+      # and search engines index them.
+      - name: Add product page copies
+        run: for r in fufu soco; do cp dist/index.html dist/$r.html; done
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
