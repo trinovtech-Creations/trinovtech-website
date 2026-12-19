@@ -46,7 +46,7 @@ export const subjects = [
 export const parts = [
   { id: 'blocks', name: 'Code blocks', text: 'One block for each line of code. They connect into a program that children can read line by line.' },
   { id: 'controller', name: 'Controller', text: 'Reads the blocks and runs the program. Its screen shows what is happening, like P3 = 1.' },
-  { id: 'build', name: 'Things to control', text: 'What the program switches and moves: a light to begin with, then electronics and robotics projects.' },
+  { id: 'build', name: 'Things to control', text: 'What the program switches and moves: a light on a breadboard to begin with, then electronics and robotics projects.' },
   { id: 'book', name: 'Project book', text: 'Guided projects, step by step. The whole course is in the kit and the book.' },
 ]
 
@@ -72,7 +72,7 @@ export const glance = [
   ['The kit', 'Code blocks, a controller, things to control and a book of guided projects'],
   ['Code', 'Physical blocks, one line of code each, connected into a program'],
   ['Team', 'Two to four children on one kit'],
-  ['Language', 'English'],
+  ['Block words', 'English, Hindi or Sanskrit'],
   ['Computer', 'Not needed'],
   ['Internet', 'Not needed'],
   ['Teacher', 'No specialist needed'],
@@ -84,9 +84,45 @@ export const faq = [
   { q: 'What is SoCo?', a: 'SoCo stands for Solid Coding: a coding and robotics kit where every line of code is a physical block. Children connect blocks into a program, a controller runs it, and lights and machines do what they told them to.' },
   { q: 'Who is it for?', a: 'Children aged 10 and up, working in teams of two to four, in schools and learning centres.' },
   { q: 'Does it need a computer or the internet?', a: 'No. The program is made of blocks and runs on the controller. No computer lab and no connection are needed.' },
-  { q: 'Which language are the blocks in?', a: 'English. The words on the blocks are short and simple, like START, WHILE, SET, WAIT and IF.' },
+  { q: 'Which language are the blocks in?', a: 'English, Hindi or Sanskrit. Only the words on the blocks change: START is शुरू in Hindi and आरम्भः in Sanskrit. The program, the controller and the light stay the same.' },
   { q: 'What do children learn?', a: 'The logic of coding (steps, loops, conditions), mathematics through numbers that do something, and electronics and robotics, along with reasoning and problem solving.' },
   { q: 'What is the first project?', a: 'A blinking light. Children connect a few blocks, turn the controller on and watch the light go on and off. Then they change the numbers and make it blink faster or slower.' },
   { q: 'Does the teacher need to be a coder?', a: 'No. Projects come step by step in the book, so a regular teacher can guide the lessons.' },
   { q: 'Can we buy it now?', a: 'Not yet. SoCo is on its way to market. Call us to talk about your school, learning centre or programme.' },
+]
+
+// Photos of the real kit, running the first project. By the language of the block words.
+export const photoSets = [
+  {
+    id: 'english', name: 'English', native: 'English',
+    photos: [
+      { src: '/media/soco/english-top.jpg', w: 1600, h: 1017, alt: 'SoCo blocks in English, START to END, connected to the controller and a breadboard with a light.' },
+      { src: '/media/soco/english-side.jpg', w: 1600, h: 842, alt: 'The same program from the side: SET P3 = 0, WAIT 5 s, SET P3 = 1, WAIT 5 s.' },
+      { src: '/media/soco/english-upright.jpg', w: 974, h: 1600, alt: 'The blocks in a row above the controller, with the breadboard and its yellow light below.' },
+    ],
+  },
+  {
+    id: 'hindi', name: 'Hindi', native: 'हिन्दी',
+    photos: [
+      { src: '/media/soco/hindi-top.jpg', w: 1600, h: 1095, alt: 'SoCo blocks in Hindi, शुरू to अंत, connected to the controller and a breadboard.' },
+      { src: '/media/soco/hindi-top-2.jpg', w: 1600, h: 1168, alt: 'The Hindi program running: the light on the breadboard is on.' },
+      { src: '/media/soco/hindi-upright.jpg', w: 876, h: 1600, alt: 'The Hindi blocks in a row above the controller and the breadboard.' },
+    ],
+  },
+  {
+    id: 'sanskrit', name: 'Sanskrit', native: 'संस्कृतम्',
+    photos: [
+      { src: '/media/soco/sanskrit-top.jpg', w: 1600, h: 1156, alt: 'SoCo blocks in Sanskrit, आरम्भः to समाप्तिः, connected to the controller and a breadboard with a light.' },
+      { src: '/media/soco/sanskrit-upright.jpg', w: 1200, h: 1600, alt: 'The Sanskrit blocks in a row above the controller, the light on the breadboard on.' },
+    ],
+  },
+]
+
+// The words on the blocks, as the photos show them.
+export const blockWords = [
+  { en: 'START', hi: 'शुरू', sa: 'आरम्भः' },
+  { en: 'WHILE', hi: 'जब तक', sa: 'यावत्' },
+  { en: 'SET', hi: 'रखो', sa: 'स्थापय' },
+  { en: 'WAIT', hi: 'ठहरो', sa: 'प्रतीक्षस्व' },
+  { en: 'END', hi: 'अंत', sa: 'समाप्तिः' },
 ]

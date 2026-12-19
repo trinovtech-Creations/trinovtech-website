@@ -580,7 +580,7 @@ export default function FufuPage() {
               <a className="fu-btn fu-btn--ghost" href="#fufu-watch" onClick={go('fufu-watch')}><span className="fu-btn__play" aria-hidden="true" />Watch the 6-minute film</a>
             </div>
             <ul className="fu-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>
-            <p className="fu-with">In collaboration with <b>{fufu.partner}</b></p>
+            <p className="fu-with">A product from <b>{fufu.partner}</b></p>
           </div>
           <div className="fu-hero__set"><FufuSet auto /></div>
         </div>
@@ -784,7 +784,7 @@ export default function FufuPage() {
               <b>{fufu.contact.name}</b>
               {call}
             </div>
-            <p className="fu-with">fufu is made in collaboration with <b>{fufu.partner}</b></p>
+            <p className="fu-with">fufu is a product from <b>{fufu.partner}</b></p>
           </div>
         </div>
       </Sect>
