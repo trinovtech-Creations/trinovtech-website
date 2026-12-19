@@ -24,6 +24,7 @@ import PrivacyPolicy from './pages/PrivacyPolicy.jsx'
 import TermsConditions from './pages/TermsConditions.jsx'
 import OverviewSlides from './pages/OverviewSlides.jsx'
 import FufuPage from './pages/FufuPage.jsx'
+import SocoPage from './pages/SocoPage.jsx'
 import { IconDefs } from './components/Icon.jsx'
 
 // On navigation: scroll to the hashed section if present, otherwise to the top.
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="/work" element={<Navigate to="/#work" replace />} />
           <Route path="/products" element={<Navigate to="/#products" replace />} />
           <Route path="/fufu" element={<FufuPage />} />
+          <Route path="/soco" element={<SocoPage />} />
           <Route path="/products/web/:slug" element={<WebAppDetail />} />
           <Route path="/products/:slug" element={<AppDetail />} />
           <Route path="/about" element={<Navigate to="/#about" replace />} />

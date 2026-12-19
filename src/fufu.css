@@ -432,7 +432,10 @@ button.fu-cube:focus-visible .fu-cube__face { outline: 3px solid var(--fu-sky); 
 /* the films */
 .fu-watch { padding-top: clamp(52px, 6.5vw, 88px); }
 .fu-watch .fu-h2 { margin-bottom: clamp(22px, 3vw, 38px); }
-.fu-films { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(20px, 2.6vw, 36px); align-items: start; }
+/* the main film large, the others below it */
+.fu-films { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(16px, 2vw, 24px); max-width: 1060px; margin-inline: auto; }
+.fu-films__more { margin: clamp(12px, 2vw, 24px) 0 0; font-weight: 600; font-size: 1.2rem; }
+.fu-films__now h3 em { padding: 5px 10px; border-radius: 999px; font: 600 0.74rem/1 var(--fu-round); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--fu-coral); }
 .fu-player { position: relative; aspect-ratio: 16 / 9; border-radius: clamp(18px, 2.4vw, 30px); overflow: hidden; background: #0d1226; border: 3px solid var(--fu-card); box-shadow: 0 0 0 2px var(--fu-line), 0 40px 60px -40px rgba(27, 36, 64, 0.7); }
 .fu-player video { display: block; width: 100%; height: 100%; object-fit: contain; background: #0d1226; }
 .fu-play {
@@ -458,7 +461,7 @@ button.fu-cube:focus-visible .fu-cube__face { outline: 3px solid var(--fu-sky); 
 .fu-chapters button:hover { translate: 0 -2px; border-color: color-mix(in srgb, var(--fu-sky) 60%, transparent); }
 .fu-chapters button.is-on { color: #fff; background: var(--fu-sky); border-color: var(--fu-sky); }
 .fu-chapters button.is-on b { background: #fff; }
-.fu-filmlist { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.fu-filmlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .fu-film {
   display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 10px; border-radius: 22px; border: 2px solid var(--fu-line);
   background: var(--fu-card); color: var(--fu-ink); text-align: left; font: inherit; cursor: pointer; transition: translate 0.3s var(--fu-spring), border-color 0.25s, box-shadow 0.3s, background-color 0.25s;
@@ -591,9 +594,7 @@ button.fu-cube:focus-visible .fu-cube__face { outline: 3px solid var(--fu-sky); 
 .fu-q p { margin: 0; padding: 0 22px 20px; line-height: 1.6; color: var(--fu-soft); }
 
 @media (max-width: 1100px) {
-  .fu-films, .fu-hub { grid-template-columns: minmax(0, 1fr); }
-  .fu-filmlist { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .fu-film { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+  .fu-hub { grid-template-columns: minmax(0, 1fr); }
   .fu-ways, .fu-path, .fu-numbers, .fu-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fu-hubmap { font-size: min(2.850vw, 16px); }
 }

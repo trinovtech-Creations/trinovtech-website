@@ -34,7 +34,7 @@ function useInView(ref, { once = true, margin = '0px 0px -12% 0px' } = {}) {
 }
 
 // A part of the page that plays its entrance when it comes into sight.
-function Sect({ id, className = '', children }) {
+export function Sect({ id, className = '', children }) {
   const ref = useRef(null)
   const seen = useInView(ref)
   return <section id={id} ref={ref} className={`fu-sect ${className}${seen ? ' is-in' : ''}`}>{children}</section>
@@ -102,7 +102,7 @@ const CUBE_ART = {
 }
 
 // A cube: a white block with a coloured sticker.
-function Cube({ v, icon, tone, className = '', style, ...rest }) {
+export function Cube({ v, icon, tone, className = '', style, ...rest }) {
   const Tag = rest.onClick ? 'button' : 'span'
   return (
     <Tag className={`fu-cube fu-cube--${tone} ${className}`} style={style} {...(rest.onClick ? { type: 'button' } : {})} {...rest}>
@@ -364,13 +364,14 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 // One player for all films. Nothing of a film is fetched before the visitor asks for it (preload="none"):
 // the page stays light, however long the films are.
-function Films() {
+// Shared with the SoCo page: `list` is the films to show, the first one is the main film.
+export function Films({ list = videos }) {
   const [n, setN] = useState(0) // which film
   const [started, setStarted] = useState(false)
   const [chap, setChap] = useState(0) // the part of the film that is playing
   const ref = useRef(null)
   const wish = useRef(false) // play as soon as the newly chosen film is there
-  const film = videos[n]
+  const film = list[n]
 
   const seek = (at) => {
     const v = ref.current
@@ -410,7 +411,7 @@ function Films() {
           )}
         </div>
         <div className="fu-films__now">
-          <h3>{film.title}<span>{film.length}</span></h3>
+          <h3>{film.title}<span>{film.length}</span>{n === 0 && list.length > 1 && <em>Main film</em>}</h3>
           <p>{film.text}</p>
         </div>
         <ol className="fu-chapters" aria-label="Jump to a part of the film">
@@ -421,8 +422,9 @@ function Films() {
           ))}
         </ol>
       </div>
-      <ul className="fu-filmlist">
-        {videos.map((f, k) => (
+      {list.length > 1 && <h3 className="fu-films__more">{n === 0 ? 'More films from the workbench' : 'More films'}</h3>}
+      {list.length > 1 && <ul className="fu-filmlist">
+        {list.map((f, k) => k === n ? null : (
           <li key={f.id}>
             <button type="button" className={`fu-film${k === n ? ' is-on' : ''}`} onClick={() => pick(k)} aria-pressed={k === n}>
               <span className="fu-film__pic"><img src={f.poster} alt="" loading="lazy" width="160" height="90" /><i>{f.length}</i></span>
@@ -430,7 +432,7 @@ function Films() {
             </button>
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   )
 }
@@ -575,7 +577,7 @@ export default function FufuPage() {
             </p>
             <div className="fu-cta">
               <a className="fu-btn fu-btn--main" href="#fufu-enquire" onClick={go('fufu-enquire')}>Enquire now</a>
-              <a className="fu-btn fu-btn--ghost" href="#fufu-watch" onClick={go('fufu-watch')}><span className="fu-btn__play" aria-hidden="true" />Watch the film</a>
+              <a className="fu-btn fu-btn--ghost" href="#fufu-watch" onClick={go('fufu-watch')}><span className="fu-btn__play" aria-hidden="true" />Watch the 6-minute film</a>
             </div>
             <ul className="fu-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>
             <p className="fu-with">In collaboration with <b>{fufu.partner}</b></p>
@@ -790,7 +792,7 @@ export default function FufuPage() {
   )
 }
 
-function PhoneMark() {
+export function PhoneMark() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
       <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M6.500 3.500h3l1.500 4.500-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 4.500 1.500v3a2 2 0 0 1-2.200 2A16.500 16.500 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200Z" />

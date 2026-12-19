@@ -64,6 +64,12 @@ const STATIC_SEO = {
       'fufu is a learning console for young children: phonics, maths and science learned by hand with cubes, for Grades 1 to 5, without internet. Watch it in action, see a lesson step by step and read the facts. Coming soon to market, in collaboration with Outside Frog Pvt Ltd.',
     keywords: 'fufu, kids learning console, phonics, maths, science, learning cubes, classroom device, Trinovtech, Outside Frog',
   },
+  '/soco': {
+    title: 'SoCo - Solid Coding, a Coding and Robotics Kit | Trinovtech',
+    description:
+      'SoCo is a coding and robotics kit where every line of code is a block children hold. For ages 10 and up, in teams of 2 to 4, in any language, without a computer or internet. Coming soon to market, in collaboration with Outside Frog Pvt Ltd.',
+    keywords: 'SoCo, Solid Coding, coding kit, robotics kit, physical code blocks, coding for kids, STEM, Trinovtech, Outside Frog',
+  },
   '/privacy-policy': {
     title: 'Privacy Policy | Trinovtech',
     description: 'Read the Trinovtech privacy policy for website visitors and customers.',
