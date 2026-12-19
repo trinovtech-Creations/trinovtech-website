@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { socoProduct as soco } from '../data/ourProducts.js'
-import { facts, band, videos, idea, journey, subjects, tongues, parts, features, numbers, glance, faq } from '../data/soco.js'
+import { facts, band, videos, idea, journey, subjects, parts, features, numbers, glance, faq } from '../data/soco.js'
 import { Films, Sect, PhoneMark } from './FufuPage.jsx'
 import '../fufu.css'
 import '../soco.css'
@@ -82,11 +82,10 @@ const SUBJECT_ART = {
   think: <span className="so-sym">IF ?</span>,
 }
 
-const MENU = [['soco-watch', 'Film'], ['soco-idea', 'The idea'], ['soco-try', 'Try it'], ['soco-language', 'Any language'], ['soco-learn', 'Learning'], ['soco-kit', 'The kit'], ['soco-class', 'Classroom'], ['soco-facts', 'Facts'], ['soco-faq', 'Questions']]
+const MENU = [['soco-watch', 'Film'], ['soco-idea', 'The idea'], ['soco-try', 'Try it'], ['soco-learn', 'Learning'], ['soco-kit', 'The kit'], ['soco-class', 'Classroom'], ['soco-facts', 'Facts'], ['soco-faq', 'Questions']]
 
 export default function SocoPage() {
   const [wait, setWait] = useState(1)
-  const [tongue, setTongue] = useState(1)
 
   // parts out of sight stand still (data-off: fufu.css stops their animations)
   const page = useRef(null)
@@ -108,7 +107,6 @@ export default function SocoPage() {
   }, [])
 
   const go = (id) => (e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) }
-  const t = tongues[tongue]
 
   return (
     <div className="fu so" ref={page}>
@@ -215,30 +213,6 @@ export default function SocoPage() {
             </ol>
           </div>
           <div className="fu-try__set"><Kit wait={wait} hot /></div>
-        </div>
-      </Sect>
-
-      {/* ---------- any language ---------- */}
-      <Sect id="soco-language" className="so-lang">
-        <div className="fu-wrap">
-          <p className="fu-eyebrow">Any language</p>
-          <h2 className="fu-h2">Different words. <span className="fu-mark">The same logic.</span></h2>
-          <p className="fu-lead">A child who thinks in Kannada should not have to learn English before learning to code. In SoCo, the words on the blocks follow the children’s language.</p>
-          <div className="so-tongues fu-in" role="group" aria-label="Language of the blocks">
-            {tongues.map((x, k) => (
-              <button key={x.id} type="button" className={k === tongue ? 'is-on' : ''} aria-pressed={k === tongue} onClick={() => setTongue(k)} lang={x.id}>{x.name}</button>
-            ))}
-          </div>
-          <div className="so-same fu-in">
-            {tongues.map((x, k) => (
-              <div key={x.id} className={`so-same__row${k === tongue ? ' is-on' : ''}`}>
-                <span className="so-same__lang">{x.label || x.name}</span>
-                <div className="so-block so-block--if" lang={x.id}><b>{x.word}</b><i className="is-pin">P1</i><i className="is-sign"><span>=</span></i><i className="is-val">1</i></div>
-              </div>
-            ))}
-            <span className="so-same__tag">same logic</span>
-          </div>
-          <p className="so-big fu-in" aria-live="polite"><span lang={t.id}>{t.word}</span> means <b>IF</b>. The program does the same thing in every language.</p>
         </div>
       </Sect>
 
